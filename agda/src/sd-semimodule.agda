@@ -280,63 +280,11 @@ module _ where
             (≈-trans (≈-sym (assoc (f ᵀ) (g ᵀ) (Z .dual .Iso.fwd)))
               (∘-cong (≈-sym (ᵀ-comp g f)) (≈-refl {f = Z .dual .Iso.fwd}))))))
 
-    -- Isomorphisms compatible with the chosen self-dualities: the pairing is preserved.
-    record _≅sd_ (X Y : SelfDual) : Set where
-      field
-        iso : Iso (X .obj) (Y .obj)
-        pairing-iso : ∀ {x x'} → pairing (Y .dual) (iso .Iso.fwd .func x) (iso .Iso.fwd .func x')
-                                 S.≈ pairing (X .dual) x x'
-
-    open _≅sd_ public
-
-    private
-      pairing-cong : ∀ {M} (d : Iso M (Dual M)) {x x' y y'} →
-                     Semimodule._≈_ M x x' → Semimodule._≈_ M y y' →
-                     pairing d x y S.≈ pairing d x' y'
-      pairing-cong d ex ey =
-        S.trans (d .Iso.fwd .*→* ._⇒s_.func-resp-≈ ex .*≈* ._≈s_.func-eq ey) S.refl
-
-    ≅sd-refl : ∀ {X} → X ≅sd X
-    ≅sd-refl .iso = Iso-refl
-    ≅sd-refl .pairing-iso = S.refl
-
-    ≅sd-trans : ∀ {X Y Z} → X ≅sd Y → Y ≅sd Z → X ≅sd Z
-    ≅sd-trans e₁ e₂ .iso = Iso-trans (e₁ .iso) (e₂ .iso)
-    ≅sd-trans e₁ e₂ .pairing-iso = S.trans (e₂ .pairing-iso) (e₁ .pairing-iso)
-
-    ⊕-≅sd : ∀ {X X' Y Y'} → X ≅sd X' → Y ≅sd Y' → ⊕-sd X Y ≅sd ⊕-sd X' Y'
-    ⊕-≅sd {X} {X'} {Y} {Y'} e₁ e₂ .iso = ⊕-iso (e₁ .iso) (e₂ .iso)
-    ⊕-≅sd {X} {X'} {Y} {Y'} e₁ e₂ .pairing-iso {x , y} {x' , y'} =
-      S.trans (pairing-cong (⊕-self-dual (X' .dual) (Y' .dual))
-                 (⊕-iso-fwd (e₁ .iso) (e₂ .iso)) (⊕-iso-fwd (e₁ .iso) (e₂ .iso)))
-        (S.trans (pairing-⊕ (X' .dual) (Y' .dual))
-          (S.trans (S.+-cong (e₁ .pairing-iso) (e₂ .pairing-iso))
-            (S.sym (pairing-⊕ (X .dual) (Y .dual)))))
-
-    ⊕-lunit-≅sd : ∀ {Y} → ⊕-sd 𝟘-sd Y ≅sd Y
-    ⊕-lunit-≅sd {Y} .iso = SemiMod.⊕-lunit-iso
-    ⊕-lunit-≅sd {Y} .pairing-iso = S.sym (S.trans (pairing-⊕ (𝟘-sd .dual) (Y .dual)) S.+-lunit)
-
-    ⊕-assoc-≅sd : ∀ {X Y Z} → ⊕-sd (⊕-sd X Y) Z ≅sd ⊕-sd X (⊕-sd Y Z)
-    ⊕-assoc-≅sd {X} {Y} {Z} .iso = SemiMod.⊕-assoc-iso
-    ⊕-assoc-≅sd {X} {Y} {Z} .pairing-iso =
-      S.sym (S.trans (pairing-⊕ (⊕-sd X Y .dual) (Z .dual))
-        (S.trans (S.+-cong (pairing-⊕ (X .dual) (Y .dual)) S.refl)
-          (S.trans S.+-assoc
-            (S.sym (S.trans (pairing-⊕ (X .dual) (⊕-sd Y Z .dual))
-              (S.+-cong S.refl (pairing-⊕ (Y .dual) (Z .dual))))))))
-
     -- The free self-dual semimodules: iterated biproducts of the scalars.
     infix 30 S^_
     S^_ : ℕ → SelfDual
     S^ Nat.zero = 𝟘-sd
     S^ (Nat.suc n) = ⊕-sd 𝕀-sd (S^ n)
-
-    -- The biproduct of free objects is free.
-    S^-+ : ∀ m n → ⊕-sd (S^ m) (S^ n) ≅sd (S^ (m Nat.+ n))
-    S^-+ Nat.zero n = ⊕-lunit-≅sd
-    S^-+ (Nat.suc m) n =
-      ≅sd-trans (⊕-assoc-≅sd {𝕀-sd} {S^ m} {S^ n}) (⊕-≅sd (≅sd-refl {𝕀-sd}) (S^-+ m n))
 
 open SelfDual
 
