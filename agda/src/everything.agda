@@ -19,6 +19,12 @@ import ho-model-boolalg-sd-semimod
 -- with the Set interpretation at first order.
 import conservativity
 
+-- The embedding into the glued category preserves recursive types, so the definability theorem
+-- covers terms between first-order types of the language with general recursive types. Theorem 6.2
+-- needs the definability theorem at the identity paired with the first projection to Set. That
+-- instance isn't mechanised.
+import gf-preserves-mu-instance
+
 -- Polynomials over a category and their parameterised initial algebras; the
 -- action of a functor on polynomials, and the action of componentwise
 -- morphisms and isomorphisms on μ-objects.
