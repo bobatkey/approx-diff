@@ -4,6 +4,7 @@ module example.all where
 
 import example.bool-fwd
 import example.bool-bwd
+import example.bool-rose
 import example.bool-mult
 -- import example.dependency-mavg  -- typechecks very slowly
 import example.dependency-total
