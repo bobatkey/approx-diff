@@ -1168,22 +1168,6 @@ module _ {o m e} {𝒞 : Category o m e} (T : HasTerminal 𝒞) {P : HasProducts
   coproducts+exp→booleans .cond f g =
     eval ∘ (prod-m (copair (lambda (f ∘ p₂)) (lambda (g ∘ p₂))) (id _) ∘ pair p₂ p₁)
 
-------------------------------------------------------------------------------
--- For every object, there is a list object
-record HasLists {o m e} (𝒞 : Category o m e) (T : HasTerminal 𝒞) (P : HasProducts 𝒞) : Set (o ⊔ m ⊔ e) where
-  open Category 𝒞
-  open HasTerminal T renaming (witness to terminal)
-  open HasProducts P
-  field
-    list : obj → obj
-    nil  : ∀ {x} → terminal ⇒ list x
-    cons : ∀ {x} → prod x (list x) ⇒ list x
-    fold : ∀ {x y z} →
-           x ⇒ z →
-           prod (prod x y) z ⇒ z →
-           prod x (list y) ⇒ z
-  -- FIXME: equations
-
 -- Any CCC has strong coproducts.
 ccc→strong-coproducts : ∀ {o m e} {𝒞 : Category o m e} {P : HasProducts 𝒞}
                         → HasCoproducts 𝒞 → HasExponentials 𝒞 P → HasStrongCoproducts 𝒞 P

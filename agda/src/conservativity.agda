@@ -891,10 +891,6 @@ module GlM = Gl.monad-glueing 𝒟M _ G-MonadFunctor 𝐂MP
 GDC : ∀ (A : Setoid 0ℓ 0ℓ) → HasColimits (setoid→category A) Gl.cat
 GDC A = colimits where open Gl.colimits (setoid→category A) (𝒟DC A)
 
-open import lists Gl.cat GlPE.terminal GlPE.products GlPE.exponentials GDC
-  using ()
-  renaming (lists to Gl-lists)
-
 -- Poly-types for the glued category, realised from the μ-types of Fam(Gl).
 GlSC : HasStrongCoproducts Gl.cat GlPE.products
 GlSC = ccc→strong-coproducts GlCP.coproducts GlPE.exponentials
