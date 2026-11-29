@@ -19,7 +19,6 @@ open import finite-product-functor
 open import prop-setoid using (Setoid; 𝟙; idS; module ≈-Reasoning)
 open import indexed-family using (functor→fam; Fam)
 import fam
-import fam-presentation
 import polynomial-functor
 import fam-mu-types.sort
 import fam-mu-types.fibre
@@ -38,7 +37,7 @@ private
   module Sh = fam-mu-types.sort os es
   module Fc = fam-mu-types.fibre os es 𝒞T 𝒞P
   module Fg = fam-mu-types.fibre os es 𝒢T 𝒢P
-  module PresC = fam-presentation os (os ⊔ es) {𝒞}
+  module Singletons = fam.Singletons os (os ⊔ es) {𝒞}
   module 𝒢C = Category 𝒢
   module 𝒢Pm = HasProducts 𝒢P
 
@@ -79,7 +78,7 @@ private
 -- G applied to singleton fibres of family, over same index setoid
 fibrewise : F𝒞.Obj → F𝒢.Obj
 fibrewise X .idx = X .idx
-fibrewise X .fam = functor→fam (G ∘F PresC.singletons X)
+fibrewise X .fam = functor→fam (G ∘F Singletons.singletons X)
 
 module Fibrewise {N : ℕ} (k : ℕ) (δ : Fin N → F𝒞.Obj) where
   module T  = Sh.Tree (λ i → δ i .idx)
@@ -359,7 +358,7 @@ module Fibrewise {N : ℕ} (k : ℕ) (δ : Fin N → F𝒞.Obj) where
     fib-shape-ciso (Q Poly.+ R) ι η₁ η₂ d₁ d₂ rel (inj₂ y) =
       fib-shape-ciso R (λ c → ι (#c Q ↑ʳ c)) η₁ η₂ d₁ d₂ rel y
     fib-shape-ciso (Q Poly.× R) ι η₁ η₂ d₁ d₂ rel (x , y) =
-      Iso-trans (functor-preserve-iso G (PresC.simple-⊗ 𝒞P))
+      Iso-trans (functor-preserve-iso G (Singletons.simple-⊗ 𝒞P))
         (Iso-trans (IsIso→Iso G-prod)
           (𝒢Pm.product-preserves-iso
             (fib-shape-ciso Q (λ c → ι (c ↑ˡ #c R)) η₁ η₂ d₁ d₂ rel x)
@@ -413,7 +412,7 @@ module Fibrewise {N : ℕ} (k : ℕ) (δ : Fin N → F𝒞.Obj) where
       ≈-trans (assoc _ _ _)
         (≈-trans (∘-cong ≈-refl
             (≈-trans (≈-sym (G .fmor-comp _ _))
-              (≈-trans (G .fmor-cong (PresC.simple-⊗-natural 𝒞P s₁ s₂))
+              (≈-trans (G .fmor-cong (Singletons.simple-⊗-natural 𝒞P s₁ s₂))
                 (G .fmor-comp _ _))))
           (≈-trans (≈-sym (assoc _ _ _))
             (≈-trans (∘-cong (assoc _ _ _) ≈-refl)

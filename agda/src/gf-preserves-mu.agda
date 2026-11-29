@@ -29,7 +29,6 @@ open import Relation.Binary.PropositionalEquality
 import fam-mu-types
 import fam-mu-types.fibrewise
 import fam-mu-realisation
-import fam-presentation
 import gf-preserves-mu.constant-free
 
 open Functor
@@ -66,7 +65,7 @@ module gf-preserves-mu
     module FMc = fam-mu-types 0ℓ 0ℓ 𝒞-terminal 𝒞-products
     module RGl = fam-mu-realisation 0ℓ 0ℓ GDC GlT GlP GlE GlSC
     module FMg = RGl.FM
-    module Pres = fam-presentation 0ℓ 0ℓ {𝒞}
+    module Singletons = fam.Singletons 0ℓ 0ℓ {𝒞}
     module Gld = finite-coproducts-from-indexed.derive GDC
     module FamGl = FMg.Fam𝒞
     module Fibrewise = fam-mu-types.fibrewise 0ℓ 0ℓ 𝒞-terminal 𝒞-products GlT GlP GF GF-preserve-products
@@ -90,11 +89,11 @@ module gf-preserves-mu
   -- set-indexed coproduct of the GF-images of its singleton fibres, via the
   -- canonical presentation and GF's preservation of set-indexed coproducts.
   source-iso : (M : Fam⟨𝒞⟩.Obj) →
-    Glued.Iso (GF .fobj M) (GDC (M .Fam⟨𝒞⟩.Obj.idx) (GF ∘F Pres.singletons M) .apex)
+    Glued.Iso (GF .fobj M) (GDC (M .Fam⟨𝒞⟩.Obj.idx) (GF ∘F Singletons.singletons M) .apex)
   source-iso M =
     Glued.Iso-trans
-      (Glued.Iso-sym (functor-preserve-iso GF (Pres.present M)))
-      (Glued.Iso-sym (GF-preserve-coproducts-indexed (M .Fam⟨𝒞⟩.Obj.idx) (Pres.singletons M)))
+      (Glued.Iso-sym (functor-preserve-iso GF (Singletons.present M)))
+      (Glued.Iso-sym (GF-preserve-coproducts-indexed (M .Fam⟨𝒞⟩.Obj.idx) (Singletons.singletons M)))
 
   -- GF applied fibrewise to family, giving family of glued objects over same index setoid
   fibrewise : Fam⟨𝒞⟩.Obj → FMg.Obj
@@ -103,14 +102,14 @@ module gf-preserves-mu
   -- Compare GF of a family against the realisation of a Gl-family over the same
   -- index setoid, given a pointwise isomorphism of the fibre diagrams.
   presented-iso : (M : Fam⟨𝒞⟩.Obj) (Nf : Fam (M .Fam⟨𝒞⟩.Obj.idx) Gl) →
-                  NatIso (GF ∘F Pres.singletons M) (fam→functor Nf) →
+                  NatIso (GF ∘F Singletons.singletons M) (fam→functor Nf) →
                   Glued.Iso (GF .fobj M) (realise .fobj (record { idx = M .Fam⟨𝒞⟩.Obj.idx ; fam = Nf }))
   presented-iso M Nf α = Glued.Iso-trans (source-iso M) (Gld.∐-iso α)
 
   -- GF of family isomorphic to realisation of GF applied fibrewise
   fibrewise-iso : (M : Fam⟨𝒞⟩.Obj) → Glued.Iso (GF .fobj M) (realise .fobj (fibrewise M))
   fibrewise-iso M =
-    presented-iso M (functor→fam (GF ∘F Pres.singletons M)) (fam→functor-eta (GF ∘F Pres.singletons M))
+    presented-iso M (functor→fam (GF ∘F Singletons.singletons M)) (fam→functor-eta (GF ∘F Singletons.singletons M))
 
   -- Fibrewise application of GF commutes with recursive types at constant-free form, up to isomorphism
   fibrewise-μ : ∀ {n} (P : Poly Fam⟨𝒞⟩.cat (sucℕ n)) (ε : Fin (n +ℕ #c P) → Fam⟨𝒞⟩.Obj) →
