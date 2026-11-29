@@ -27,9 +27,9 @@ open import Relation.Binary.PropositionalEquality
   using (_≡_; cong)
   renaming (refl to ≡-refl; sym to ≡-sym; trans to ≡-trans; subst to ≡-subst)
 import fam-mu-types
-import fam-mu-types.fibrewise
 import fam-mu-realisation
 import gf-preserves-mu.constant-free
+import gf-preserves-mu.fibrewise
 
 open Functor
 open Colimit
@@ -68,7 +68,7 @@ module gf-preserves-mu
     module Singletons = fam.Singletons 0ℓ 0ℓ {𝒞}
     module Gld = indexed-coproducts.derive GDC
     module FamGl = FMg.Fam𝒞
-    module Fibrewise = fam-mu-types.fibrewise 0ℓ 0ℓ 𝒞-terminal 𝒞-products GlT GlP GF GF-preserve-products
+    module Fibrewise = gf-preserves-mu.fibrewise 0ℓ 0ℓ 𝒞-terminal 𝒞-products GlT GlP GF GF-preserve-products
   open RGl using (realise; η)
 
   module Fam⟨𝒞⟩ = fam.CategoryOfFamilies 0ℓ 0ℓ 𝒞
