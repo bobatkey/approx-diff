@@ -17,7 +17,7 @@ open import functor
   renaming (_∘_ to _∘N_; _∘F_ to _∘F_)
 open import indexed-family using (Fam; _⇒f_; fam→functor)
 import fam
-import product-cocontinuity
+import cartesian-closed
 
 module fam-realisation {o m e} (os es : Level) {ℰ : Category o m e}
   (ℰC : ∀ (A : Setoid os es) → HasColimits (setoid→category A) ℰ)
@@ -251,7 +251,7 @@ module _ (ℰP : HasProducts ℰ) (ℰE : HasExponentials ℰ ℰP) where
 
   private
     module ℰP = HasProducts ℰP
-    module PC = product-cocontinuity ℰP ℰE
+    module PC = cartesian-closed ℰP ℰE
 
     open fam.CategoryOfFamilies.products os es ℰ ℰP using (_⊗_) renaming (products to famProducts)
 

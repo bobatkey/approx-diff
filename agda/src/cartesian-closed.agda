@@ -3,6 +3,8 @@
 -- Products preserve colimits in the presence of exponentials: (− × B) is left
 -- adjoint to exp B −, so the product of a colimit with a fixed object is again
 -- a colimit.
+--
+-- FIXME: move other results on cartesian closed categories here
 
 open import prop-setoid using (module ≈-Reasoning)
 open import categories using (Category; HasProducts; HasExponentials)
@@ -10,7 +12,7 @@ open import functor
   using (Functor; Colimit; IsColimit; NatTrans; constF; constFmor; ≃-NatTrans)
   renaming (_∘_ to _∘N_)
 
-module product-cocontinuity
+module cartesian-closed
   {o m e} {𝒞 : Category o m e} (P : HasProducts 𝒞) (E : HasExponentials 𝒞 P)
   where
 
