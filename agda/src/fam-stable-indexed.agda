@@ -8,7 +8,7 @@ open import prop-setoid using (Setoid; IsEquivalence; module ≈-Reasoning)
 open import categories using (Category; setoid→category)
 open import functor using (Functor; HasColimits; Colimit; NatTrans; constF)
 open import fam using (module CategoryOfFamilies)
-import stable-coproducts-indexed
+import indexed-coproducts
 
 -- Fam categories have stable set-indexed coproducts: pulling a coproduct
 -- decomposition back along a morphism splits the source over the same index,
@@ -38,7 +38,7 @@ open Category cat using (Iso) renaming (_∘_ to _∘cat_; ≈-trans to ≃-tran
 open Iso
 open Functor
 
-module SI = stable-coproducts-indexed {𝒞 = cat} bigCoproducts
+module SI = indexed-coproducts.stable {𝒞 = cat} bigCoproducts
 open SI using (IdxStable; IdxStableBits; ∐; inj)
 
 fam-stable-indexed : IdxStable

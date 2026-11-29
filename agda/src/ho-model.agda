@@ -14,7 +14,7 @@ open import cmon-enriched
 open import functor using (HasLimits; op-colimit; limits→limits'; Colimit; _∘F_; NatTrans; colambda-unique; constF; functor-preserve-iso)
 open import categories using (setoid→category)
 import fam
-import finite-coproducts-from-indexed
+import indexed-coproducts
 import fam-mu-types.carrier
 import fam-mu-types
 import fam-stable-indexed
@@ -346,7 +346,7 @@ module Interpretation
         module CP' = HasCoproducts
           (strong-coproducts→coproducts GlPE.terminal (ccc→strong-coproducts GlCP.coproducts GlPE.exponentials))
         module CPC = HasCoproducts Fam⟨𝒞⟩-coproducts
-        module B-derive = finite-coproducts-from-indexed.derive Fam⟨𝒞⟩.bigCoproducts
+        module B-derive = indexed-coproducts.derive Fam⟨𝒞⟩.bigCoproducts
         module B = HasCoproducts B-derive.coproducts-from-indexed
 
         -- The goal's chosen coproduct differs from the one conservativity uses

@@ -23,8 +23,7 @@ open import stable-coproducts using (StableBits)
 import fam-mu-realisation
 import glueing-simple
 import setoid-predicate
-import stable-coproducts-indexed
-import finite-coproducts-from-indexed
+import indexed-coproducts
 open import finite-product-functor
   using ( preserve-chosen-products
         ; preserve-chosen-terminal
@@ -52,7 +51,7 @@ module conservativity
   -- coproducts (the finite coproducts used below are their two-element instance)
   (𝒞 : Category o₁ m e) (𝒞T : HasTerminal 𝒞) (𝒞P : HasProducts 𝒞) (𝒞M : Monad 𝒞)
   (𝒞DC : ∀ (S : Setoid 0ℓ 0ℓ) → HasColimits (setoid→category S) 𝒞)
-  (𝒞istable : stable-coproducts-indexed.IdxStable 𝒞DC)
+  (𝒞istable : indexed-coproducts.stable.IdxStable 𝒞DC)
   -- A higher order model
   (𝒟 : Category o₂ m e) (𝒟T : HasTerminal 𝒟) (𝒟P : HasProducts 𝒟) (𝒟E : HasExponentials 𝒟 𝒟P) (𝒟M : Monad 𝒟)
   (𝒟DC : ∀ (A : Setoid 0ℓ 0ℓ) → HasColimits (setoid→category A) 𝒟)
@@ -88,14 +87,14 @@ module conservativity
 -- The finite coproducts and their preservation are the two-element instance of
 -- the set-indexed structure.
 private
-  module 𝒞d = finite-coproducts-from-indexed.derive 𝒞DC
-  module 𝒟d = finite-coproducts-from-indexed.derive 𝒟DC
+  module 𝒞d = indexed-coproducts.derive 𝒞DC
+  module 𝒟d = indexed-coproducts.derive 𝒟DC
 
   𝒞CP = 𝒞d.coproducts-from-indexed
   𝒟CP = 𝒟d.coproducts-from-indexed
   stable = 𝒞d.stable-from-indexed 𝒞istable
-  FC = finite-coproducts-from-indexed.preserve.preserve-from-indexed 𝒞DC 𝒟DC F F-DC
-  FM-C = finite-coproducts-from-indexed.preserve.preserve-from-indexed 𝒞DC 𝒞DC (Monad.funct 𝒞M) FM-DC
+  FC = indexed-coproducts.preserve.preserve-from-indexed 𝒞DC 𝒟DC F F-DC
+  FM-C = indexed-coproducts.preserve.preserve-from-indexed 𝒞DC 𝒞DC (Monad.funct 𝒞M) FM-DC
 
 private
   module 𝒞 = Category 𝒞
@@ -356,7 +355,7 @@ Definable-products {x} {y} .*⊑* a .*⊑* (lift f) (lift (g₁ , eq₁) , lift 
 ------------------------------------------------------------------------------
 -- The coverage generating the closure: coproduct decompositions of the stage,
 -- binary or set-indexed.
-module SI = stable-coproducts-indexed 𝒞DC
+module SI = indexed-coproducts.stable 𝒞DC
 
 private
   Levℓ : Level

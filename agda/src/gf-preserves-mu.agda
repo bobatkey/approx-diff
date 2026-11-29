@@ -18,7 +18,7 @@ open import prop-setoid using (Setoid)
 open import functor using (Functor; HasColimits; functor-preserve-iso; _∘F_; Colimit; NatIso)
 open import indexed-family using (Fam; fam→functor; functor→fam; fam→functor-eta)
 import fam
-import finite-coproducts-from-indexed
+import indexed-coproducts
 open import finite-product-functor using (preserve-chosen-products)
 open import polynomial-functor
   using (Preserves-μ; Poly; Poly-map; constant-free; constant-free-go; Poly-map-constant-free-go;
@@ -66,7 +66,7 @@ module gf-preserves-mu
     module RGl = fam-mu-realisation 0ℓ 0ℓ GDC GlT GlP GlE GlSC
     module FMg = RGl.FM
     module Singletons = fam.Singletons 0ℓ 0ℓ {𝒞}
-    module Gld = finite-coproducts-from-indexed.derive GDC
+    module Gld = indexed-coproducts.derive GDC
     module FamGl = FMg.Fam𝒞
     module Fibrewise = fam-mu-types.fibrewise 0ℓ 0ℓ 𝒞-terminal 𝒞-products GlT GlP GF GF-preserve-products
   open RGl using (realise; η)

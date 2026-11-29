@@ -1,6 +1,6 @@
 {-# OPTIONS --prop --postfix-projections --safe #-}
 
-open import Level using (lift)
+open import Level using (_⊔_; suc; lift)
 open import Data.Unit using (tt)
 open import Data.Sum using (inj₁; inj₂)
 open import prop using (⟪_⟫; ∃ₛ)
@@ -10,9 +10,43 @@ open import functor using (Functor; HasColimits; Colimit; IsColimit; NatTrans; N
 open import finite-coproduct-functor using (preserve-chosen-coproducts)
 open import indexed-family using (Fam; fam→functor)
 import stable-coproducts
-import stable-coproducts-indexed
 
-module finite-coproducts-from-indexed where
+module indexed-coproducts where
+
+-- Stable set-indexed coproducts: decomposition pulls back along morphism to decomposition over same index
+module stable
+  {o m e os es} {𝒞 : Category o m e}
+  (LC : ∀ (S : Setoid os es) → HasColimits (setoid→category S) 𝒞)
+  where
+
+  private
+    module 𝒞 = Category 𝒞
+
+  open 𝒞.Iso
+  open Colimit
+  open NatTrans
+  open Functor
+
+  -- Coproduct object and injections of setoid-indexed diagram
+  ∐ : ∀ (S : Setoid os es) (D : Functor (setoid→category S) 𝒞) → 𝒞.obj
+  ∐ S D = LC S D .apex
+
+  inj : ∀ {S} (D : Functor (setoid→category S) 𝒞) (s : S .Setoid.Carrier) →
+        D .fobj s 𝒞.⇒ ∐ S D
+  inj {S} D s = LC S D .cocone .transf s
+
+  record IdxStableBits
+      {S : Setoid os es} {D : Functor (setoid→category S) 𝒞} {x y}
+      (f : 𝒞.Iso (∐ S D) x) (g : y 𝒞.⇒ x) : Set (o ⊔ m ⊔ e ⊔ os ⊔ es) where
+    field
+      E   : Functor (setoid→category S) 𝒞
+      leg : ∀ (s : S .Setoid.Carrier) → E .fobj s 𝒞.⇒ D .fobj s
+      h   : 𝒞.Iso (∐ S E) y
+      eq  : ∀ (s : S .Setoid.Carrier) →
+            (f .fwd 𝒞.∘ (inj D s 𝒞.∘ leg s)) 𝒞.≈ (g 𝒞.∘ (h .fwd 𝒞.∘ inj E s))
+
+  IdxStable : Set (o ⊔ m ⊔ e ⊔ suc os ⊔ suc es)
+  IdxStable = ∀ {S D x y} f g → IdxStableBits {S} {D} {x} {y} f g
 
 -- Finite coproducts as the two-element instance of set-indexed coproducts: the
 -- object and its universal property, its stability, and its functoriality.
@@ -22,7 +56,7 @@ module derive
   where
 
   private module 𝒞 = Category 𝒞
-  open stable-coproducts-indexed LC
+  open stable LC
   open 𝒞.Iso
   open Colimit
   open NatTrans
