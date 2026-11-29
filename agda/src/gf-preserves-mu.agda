@@ -92,7 +92,7 @@ module gf-preserves-mu
     Glued.Iso (GF .fobj M) (GDC (M .Fam⟨𝒞⟩.Obj.idx) (GF ∘F Singletons.singletons M) .apex)
   source-iso M =
     Glued.Iso-trans
-      (Glued.Iso-sym (functor-preserve-iso GF (Singletons.present M)))
+      (Glued.Iso-sym (functor-preserve-iso GF (Singletons.coproduct-of-singletons M)))
       (Glued.Iso-sym (GF-preserve-coproducts-indexed (M .Fam⟨𝒞⟩.Obj.idx) (Singletons.singletons M)))
 
   -- GF applied fibrewise to family, giving family of glued objects over same index setoid

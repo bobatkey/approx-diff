@@ -847,22 +847,22 @@ module Singletons {o m e} os es {𝒞 : Category o m e} where
     𝒞.≈-trans 𝒞.id-left (𝒞.≈-trans (X .fam .trans* p q) (𝒞.≈-sym 𝒞.id-left))
 
   -- Family as set-indexed coproduct of singletons on its fibres
-  present : (X : Obj) → Iso (bigCoproducts (X .idx) (singletons X) .apex) X
-  present X .fwd .idxf .func (s Prod., _) = s
-  present X .fwd .idxf .func-resp-≈ (e , _) = e
-  present X .fwd .famf .transf _ = 𝒞.id _
-  present X .fwd .famf .natural _ =
+  coproduct-of-singletons : (X : Obj) → Iso (bigCoproducts (X .idx) (singletons X) .apex) X
+  coproduct-of-singletons X .fwd .idxf .func (s Prod., _) = s
+  coproduct-of-singletons X .fwd .idxf .func-resp-≈ (e , _) = e
+  coproduct-of-singletons X .fwd .famf .transf _ = 𝒞.id _
+  coproduct-of-singletons X .fwd .famf .natural _ =
     𝒞.≈-trans 𝒞.id-left (𝒞.≈-trans 𝒞.id-left (𝒞.≈-sym 𝒞.id-right))
-  present X .bwd .idxf .func s = s Prod., lift Unit.tt
-  present X .bwd .idxf .func-resp-≈ e = e , _
-  present X .bwd .famf .transf _ = 𝒞.id _
-  present X .bwd .famf .natural _ =
+  coproduct-of-singletons X .bwd .idxf .func s = s Prod., lift Unit.tt
+  coproduct-of-singletons X .bwd .idxf .func-resp-≈ e = e , _
+  coproduct-of-singletons X .bwd .famf .transf _ = 𝒞.id _
+  coproduct-of-singletons X .bwd .famf .natural _ =
     𝒞.≈-trans 𝒞.id-left (𝒞.≈-sym (𝒞.≈-trans 𝒞.id-right 𝒞.id-left))
-  present X .fwd∘bwd≈id .idxf-eq .func-eq e = e
-  present X .fwd∘bwd≈id .famf-eq .transf-eq =
+  coproduct-of-singletons X .fwd∘bwd≈id .idxf-eq .func-eq e = e
+  coproduct-of-singletons X .fwd∘bwd≈id .famf-eq .transf-eq =
     𝒞.≈-trans (𝒞.∘-cong (X .fam .refl*) (𝒞.≈-trans 𝒞.id-left 𝒞.id-left)) 𝒞.id-left
-  present X .bwd∘fwd≈id .idxf-eq .func-eq (e , _) = e , _
-  present X .bwd∘fwd≈id .famf-eq .transf-eq =
+  coproduct-of-singletons X .bwd∘fwd≈id .idxf-eq .func-eq (e , _) = e , _
+  coproduct-of-singletons X .bwd∘fwd≈id .famf-eq .transf-eq =
     𝒞.≈-trans
       (𝒞.∘-cong (𝒞.≈-trans 𝒞.id-left (X .fam .refl*)) (𝒞.≈-trans 𝒞.id-left 𝒞.id-left))
       𝒞.id-left
