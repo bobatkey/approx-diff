@@ -17,10 +17,8 @@ I ≤ I = ⊤
 ≤-refl {I} = tt
 
 ≤-trans : ∀ {x y z} → x ≤ y → y ≤ z → x ≤ z
-≤-trans {O} {O} {O} p q = tt
-≤-trans {O} {O} {I} p q = tt
-≤-trans {O} {I} {I} p q = tt
-≤-trans {I} {I} {I} p q = tt
+≤-trans {O} _ _ = tt
+≤-trans {I} {I} {I} _ _ = tt
 
 ≤-total : ∀ x y → (x ≤ y) ∨ (y ≤ x)
 ≤-total O y = inj₁ tt
@@ -113,11 +111,7 @@ compl-∨ {I} = tt
 ¬-antitone {O} {I} _ = tt
 ¬-antitone {I} {I} _ = tt
 
--- FIXME: de Morgan, etc., should be derived from the fact that this
--- is a Boolean algebra.
-
 ------------------------------------------------------------------------------
--- Two as a distributive lattice with complement.
 
 open import meet-semilattice using (MeetSemilattice)
 open import join-semilattice using (JoinSemilattice)

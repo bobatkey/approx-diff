@@ -2,9 +2,9 @@
 
 open import Level using (suc; _⊔_; 0ℓ)
 open import basics
-  using (IsPreorder; IsTop; IsMeet; IsResidual; monoidOfMeet; module ≤-Reasoning; IsJoin; IsClosureOp; IsBigJoin)
-open import categories using (Category; HasProducts; HasExponentials)
-open import functor using (Functor; NatTrans; Id; _∘F_)
+  using (IsPreorder; IsTop; IsMeet; IsResidual; module ≤-Reasoning; IsJoin; IsClosureOp; IsBigJoin)
+open import categories using (Category; HasProducts)
+open import functor using (Functor; NatTrans)
 open import monad using (Monad)
 open import predicate-system using (PredicateSystem; ClosureOp; FunctorPred; MonadPred)
 
@@ -223,8 +223,6 @@ module 𝐂Functor (F : Functor 𝒞 𝒞) (FP : FunctorPred _ _ S F)
    (S⊑-trans (𝐂-isClosure .closed)
              (𝐂-isClosure .mono ((𝐂-isClosure .unit) S.⟨ _ ⟩m))))
 
--- If we have a Monad that distributes over the closure, then this
--- also lifts to the closed predicates.
 module 𝐂Monad (M : Monad 𝒞) (MP : MonadPred _ _  S M)
                (distrib : ∀ {X} {P : S.Predicate X} → MP .MonadPred.liftF (𝐂 P) S.⊑ 𝐂 (MP .MonadPred.liftF P))
           where

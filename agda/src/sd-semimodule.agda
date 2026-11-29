@@ -60,7 +60,7 @@ module _ where
   ------------------------------------------------------------------------------
   -- Transpose: the contravariant action of Dual, f ↦ (_ ∘ f).
 
-  open CMonEnriched SemiMod.cmon-enriched using (homCM; _+m_; εm; comp-bilinear₁; comp-bilinear-ε₁; comp-bilinear-ε₂)
+  open CMonEnriched SemiMod.cmon-enriched using (homCM; _+m_; εm; comp-bilinear₁; comp-bilinear₂; comp-bilinear-ε₁; comp-bilinear-ε₂)
 
   infix 25 _ᵀ
 

@@ -58,8 +58,7 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
     module 𝒞 = Category 𝒞
     module 𝒟 = Category 𝒟
 
-  pairF : ∀ {o₃ m₃ e₃} {ℰ : Category o₃ m₃ e₃} →
-          Functor ℰ 𝒞 → Functor ℰ 𝒟 → Functor ℰ (product 𝒞 𝒟)
+  pairF : ∀ {o₃ m₃ e₃} {ℰ : Category o₃ m₃ e₃} → Functor ℰ 𝒞 → Functor ℰ 𝒟 → Functor ℰ (product 𝒞 𝒟)
   pairF F G .fobj e = (F .fobj e) , (G .fobj e)
   pairF F G .fmor f = (F .fmor f) , (G .fmor f)
   pairF F G .fmor-cong f₁≈f₂ = (F .fmor-cong f₁≈f₂) , (G .fmor-cong f₁≈f₂)
@@ -80,9 +79,6 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
   project₂ .fmor-id = 𝒟.≈-refl
   project₂ .fmor-comp f g = 𝒟.≈-refl
 
-  -- FIXME: natural isomorphisms to show that this is a product
-
-  -- Limits and colimits in product categories
   module _ {o₃ m₃ e₃} (𝒮 : Category o₃ m₃ e₃) where
 
     open Limit
@@ -92,8 +88,7 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
     open NatTrans
     open ≃-NatTrans
 
-    product-limit : (D : Functor 𝒮 (product 𝒞 𝒟)) →
-                    Limit (project₁ ∘F D) → Limit (project₂ ∘F D) → Limit D
+    product-limit : (D : Functor 𝒮 (product 𝒞 𝒟)) → Limit (project₁ ∘F D) → Limit (project₂ ∘F D) → Limit D
     product-limit D limit𝒞 limit𝒟 .apex = limit𝒞 .apex , limit𝒟 .apex
     product-limit D limit𝒞 limit𝒟 .cone .transf s = limit𝒞 .cone .transf s , limit𝒟 .cone .transf s
     product-limit D limit𝒞 limit𝒟 .cone .natural f = limit𝒞 .cone .natural f , limit𝒟 .cone .natural f
@@ -136,7 +131,6 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
        (colimit𝒟 .colambda-cong (record { transf-eq = λ _ → 𝒟.≈-refl }))
        (colimit𝒟 .colambda-ext y (f .proj₂))
 
-  -- Products as a special case
   module _ (𝒞P : HasProducts 𝒞) (𝒟P : HasProducts 𝒟) where
 
     private
@@ -153,7 +147,6 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
     product-products .HasProducts.pair-p₂ (f₁ , f₂) (g₁ , g₂) = 𝒞P.pair-p₂ f₁ g₁ , 𝒟P.pair-p₂ f₂ g₂
     product-products .HasProducts.pair-ext (f₁ , f₂) = 𝒞P.pair-ext f₁ , 𝒟P.pair-ext f₂
 
-  -- Terminal objects as a special case
   module _ (𝒞T : HasTerminal 𝒞) (𝒟T : HasTerminal 𝒟) where
 
     private

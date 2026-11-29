@@ -621,7 +621,7 @@ module ConstantFree {n k : ℕ} (δ : Fin n → Obj) (cs : Fin k → Obj) where
         ≈-trans (≈-sym (T₂.fib-trans* Q d {x = a} {y = b} {z = a} q p)) (T₂.fib-refl* Q d a)
 
     fb-≃ : Fam𝒞._≈_ (Mor-∘ fwd-mor bwd-mor) (Mor-id _)
-    fb-≃ ._≃_.idxf-eq = prop-setoid.mk-≃m (λ s → w-bf P ρ₀ ι ρ₀' d₁₀ d₂₀ v₀ f₀ csok s)
+    fb-≃ ._≃_.idxf-eq = prop-setoid.pointwise (λ s → w-bf P ρ₀ ι ρ₀' d₁₀ d₂₀ v₀ f₀ csok s)
     fb-≃ ._≃_.famf-eq ._≃f_.transf-eq {s} =
       ≈-trans (∘-cong₂ id-left)
         (≈-trans (∘-cong₂ (≈-trans (≈-sym (assoc _ _ _))
@@ -629,7 +629,7 @@ module ConstantFree {n k : ℕ} (δ : Fin n → Obj) (cs : Fin k → Obj) where
           (st-collapse₂ (constant-free-go P ι) d₂₀ {a = s} {b = Fw (Bw s)} _ _))
 
     bf-≃ : Fam𝒞._≈_ (Mor-∘ bwd-mor fwd-mor) (Mor-id _)
-    bf-≃ ._≃_.idxf-eq = prop-setoid.mk-≃m (λ t → w-fb P ρ₀ ι ρ₀' d₁₀ d₂₀ v₀ f₀ csok t)
+    bf-≃ ._≃_.idxf-eq = prop-setoid.pointwise (λ t → w-fb P ρ₀ ι ρ₀' d₁₀ d₂₀ v₀ f₀ csok t)
     bf-≃ ._≃_.famf-eq ._≃f_.transf-eq {t} =
       ≈-trans (∘-cong₂ id-left)
         (≈-trans (∘-cong₂ (≈-trans (assoc _ _ _)

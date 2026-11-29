@@ -1,14 +1,14 @@
 {-# OPTIONS --postfix-projections --prop --safe #-}
 
 open import Level using (_⊔_; suc; 0ℓ)
-open import Data.Product using (_,_; proj₁; proj₂) renaming (_×_ to _××_)
-open import prop using (_,_; tt; ∃; _∧_; LiftS; liftS; proj₁; proj₂)
+open import Data.Product using (_,_; proj₂)
+open import prop using (_,_; tt; ∃; _∧_; LiftS; liftS; proj₂)
 open import basics using (IsPreorder; IsMeet; IsTop; IsResidual; module ≤-Reasoning; monoidOfMeet; IsJoin; IsClosureOp; IsBigJoin)
 open import prop-setoid using (Setoid; module ≈-Reasoning)
   renaming (_⇒_ to _⇒s_)
-open import categories using (Category; HasProducts; HasTerminal; IsTerminal; HasCoproducts)
-open import setoid-cat using (SetoidCat; Setoid-products; Setoid-coproducts)
-open import functor using (Functor; [_⇒_]; NatTrans; ≃-NatTrans; functor-preserve-iso; Id; _∘F_)
+open import categories using (Category; HasProducts)
+open import setoid-cat using (SetoidCat; Setoid-products)
+open import functor using (Functor; [_⇒_]; NatTrans; ≃-NatTrans)
 open import monad using (Monad)
 open import predicate-system using (PredicateSystem; ClosureOp; FunctorPred; MonadPred)
 import setoid-predicate
@@ -36,12 +36,6 @@ record Predicate (X : PSh.obj) : Set (suc (suc ℓ)) where
     pred : ∀ a → P.Predicate (X .fobj a)
     pred-mor : ∀ {a b} (f : b 𝒞.⇒ a) → pred a P.⊑ (pred b P.[ X .fmor f ])
 open Predicate
-
--- pred a : Predicate (X .fobj a)
--- pred b : Predicate (X .fobj b)
-
--- pred a ⟨ X .fmor CP.in₁ ⟩ : Predicate (X .fobj (CP.coprod a b))
--- pred (CP.coprod a b) : Predicate (X .fobj (CP.coprod a b))
 
 record _⊑_ {X : PSh.obj} (P Q : Predicate X) : Prop (suc ℓ) where
   no-eta-equality
@@ -112,7 +106,6 @@ adjoint₁ ϕ .*⊑* x = P.adjoint₁ (ϕ .*⊑* x)
 adjoint₂ : ∀ {X Y} {P : Predicate X} {Q : Predicate Y} {f : X PSh.⇒ Y} → P ⊑ Q [ f ] → P ⟨ f ⟩ ⊑ Q
 adjoint₂ ϕ .*⊑* x = P.adjoint₂ (ϕ .*⊑* x)
 
-
 open IsMeet
 
 TT : ∀ {X} → Predicate X
@@ -174,7 +167,6 @@ _++_ {X} P Q .pred-mor {a} {b} f = begin
 
 []-⋁ : ∀ {X Y I} {P : I → Predicate Y} {f : X PSh.⇒ Y} → (⋁ I P [ f ]) ⊑ ⋁ I (λ i → P i [ f ])
 []-⋁ .*⊑* a = P.[]-⋁
-
 
 open setoid-predicate.Predicate
 open setoid-predicate._⊑_
@@ -335,8 +327,6 @@ module CoverMonad
   open setoid-predicate.Predicate
   open setoid-predicate._⊑_
 
-  -- A cover of the target pulls back along any morphism to a cover of the
-  -- source, one leg per index.
   record CoverPullback {x y} (c : Cover x) (g : y 𝒞.⇒ x) : Set ℓ where
     field
       cover : Cover y
@@ -403,7 +393,6 @@ module CoverMonad
          (λ s → Y .fobj (dom c s) .trans (f .transf (dom c s) .func-resp-≈ (eqs s))
                   (Y .fobj (dom c s) .sym (f .natural _ .func-eq (X .fobj a .refl))))
 
-  -- The closure operator, for a coverage whose covers pull back.
   module Closure (stable : ∀ {x y} (c : Cover x) (g : y 𝒞.⇒ x) → CoverPullback c g) where
 
     Context-reindex : ∀ {X : PSh.obj} (P : Predicate X) →
@@ -466,12 +455,8 @@ module CoverMonad
     closureOp .ClosureOp.𝐂-[]⁻¹ = 𝐂-[]⁻¹
     closureOp .ClosureOp.𝐂-strong = 𝐂-strong
 
-    -- Lifting a predicate along an endofunctor distributes over the closure,
-    -- for endofunctors along whose images the covers pull back.
     module Distrib (F : Functor 𝒞 𝒞) where
 
-      -- A cover of x pulls back along any morphism into the F-image of x,
-      -- one leg per index, each leg landing in the F-image of a summand.
       record FCoverPullback {x y} (c : Cover x) (g : y 𝒞.⇒ F .fobj x) : Set ℓ where
         field
           cover : Cover y

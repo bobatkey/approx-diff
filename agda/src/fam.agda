@@ -3,10 +3,10 @@
 module fam where
 
 open import Level using (_⊔_; suc; lift)
-open import Data.Sum using (_⊎_; inj₁; inj₂; [_,_]′)
+open import Data.Sum using (_⊎_; inj₁; inj₂)
 import Relation.Binary.PropositionalEquality as ≡
 open ≡ using (_≡_)
-open import Data.Product using (_×_; _,_; Σ-syntax)
+open import Data.Product using (_,_; Σ-syntax)
 open import prop using (_,_; tt; ∃ₚ; ⟪_⟫; ⊥-elim)
 open import prop-setoid
   using (IsEquivalence; Setoid; 𝟙; +-setoid; ⊗-setoid; idS; _∘S_; module ≈-Reasoning)
@@ -25,11 +25,6 @@ open IsEquivalence
 
 -- Categories of Families, a special case of the Grothendieck
 -- construction
---
--- FIXME: re-do this in terms of displayed categories
---
--- FIXME: try to re-do as much as possible in terms of reindexing, so
--- it can be used for any indexed category
 module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
 
   open Fam public
@@ -100,6 +95,10 @@ module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
   module _ where
 
     open Category 𝒞
+
+    subst-∘ : ∀ (Z : Obj) {x} {e : prop-setoid.Setoid._≈_ (Z .idx) x x} {a} {f g : a ⇒ Z .fam .fm x} →
+              f ≈ g → (Z .fam .subst e ∘ (id _ ∘ f)) ≈ g
+    subst-∘ Z h = ≈-trans (∘-cong (Z .fam .refl*) id-left) (≈-trans id-left h)
 
     Mor-id : ∀ X → Mor X X
     Mor-id X .idxf = idS _
@@ -210,7 +209,6 @@ module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
         reindex-comp ∘f (reindex-f (g .idxf ∘S h .idxf) (f .famf) ∘f (reindex-comp ∘f (reindex-f (h .idxf) (g .famf) ∘f h .famf)))
       ∎  where open ≈-Reasoning ≃f-isEquivalence
 
-  -- Simple objects, where there is no dependency
   module _ where
     open Category 𝒞
 
@@ -223,9 +221,6 @@ module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
     simplef[ f , g ] .famf ._⇒f_.transf x = g
     simplef[ f , g ] .famf ._⇒f_.natural _ = ≈-sym id-swap
 
-    -- FIXME: simple is a functor and preserves products
-
-  -- The category of families always has an initial object: the family over the empty index.
   initial : HasInitial cat
   initial .HasInitial.witness .idx = prop-setoid.𝟘
   initial .HasInitial.witness .fam .fm (lift ())
@@ -238,15 +233,11 @@ module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
   initial .HasInitial.is-initial .IsInitial.from-initial-ext f .idxf-eq = prop-setoid.from-𝟘-unique _ _
   initial .HasInitial.is-initial .IsInitial.from-initial-ext f .famf-eq ._≃f_.transf-eq {lift ()}
 
-  -- If 𝒞 has a terminal object, then so does the category of families
   module _ (T : HasTerminal 𝒞) where
     open HasTerminal hiding (to-terminal-unique)
     open IsTerminal
     open IsEquivalence
 
-    -- FIXME: try to do this without breaking the abstraction of
-    -- Fam(X). Need to know that every fibre of the indexed category
-    -- has a terminal object, and that reindexing preserves them.
     terminal : HasTerminal cat
     terminal .witness = simple[ 𝟙 , T .witness ]
     terminal .is-terminal .to-terminal .idxf = prop-setoid.to-𝟙
@@ -292,32 +283,47 @@ module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
     coproducts .copair-cong f₁≈f₂ g₁≈g₂ .famf-eq .transf-eq {inj₁ x} = f₁≈f₂ .famf-eq .transf-eq
     coproducts .copair-cong f₁≈f₂ g₁≈g₂ .famf-eq .transf-eq {inj₂ y} = g₁≈g₂ .famf-eq .transf-eq
     coproducts .copair-in₁ f g .idxf-eq = prop-setoid.copair-in₁ (f .idxf) (g .idxf)
-    coproducts .copair-in₁ {X} {Y} {Z} f g .famf-eq .transf-eq {x} =
-      begin
-        Z .fam .subst _ ∘ (id _ ∘ (f .famf .transf x ∘ id _))
-      ≈⟨ ∘-cong₂ id-left ⟩
-        Z .fam .subst _ ∘ (f .famf .transf x ∘ id _)
-      ≈⟨ ∘-cong (Z .fam .refl*) id-right ⟩
-        id _ ∘ f .famf .transf x
-      ≈⟨ id-left ⟩
-        f .famf .transf x
-      ∎ where open ≈-Reasoning isEquiv
+    coproducts .copair-in₁ {X} {Y} {Z} f g .famf-eq .transf-eq {x} = subst-∘ Z id-right
     coproducts .copair-in₂ f g .idxf-eq = prop-setoid.copair-in₂ (f .idxf) (g .idxf)
-    coproducts .copair-in₂ {X} {Y} {Z} f g .famf-eq .transf-eq {x} =
-      begin
-        Z .fam .subst _ ∘ (id _ ∘ (g .famf .transf x ∘ id _))
-      ≈⟨ ∘-cong₂ id-left ⟩
-        Z .fam .subst _ ∘ (g .famf .transf x ∘ id _)
-      ≈⟨ ∘-cong (Z .fam .refl*) id-right ⟩
-        id _ ∘ g .famf .transf x
-      ≈⟨ id-left ⟩
-        g .famf .transf x
-      ∎ where open ≈-Reasoning isEquiv
+    coproducts .copair-in₂ {X} {Y} {Z} f g .famf-eq .transf-eq {x} = subst-∘ Z id-right
     coproducts .copair-ext f .idxf-eq = prop-setoid.copair-ext (f .idxf)
-    coproducts .copair-ext {X} {Y} {Z} f .famf-eq .transf-eq {inj₁ x} =
-      isEquiv .trans (∘-cong (Z .fam .refl*) id-left) (isEquiv .trans id-left id-right)
-    coproducts .copair-ext {X} {Y} {Z} f .famf-eq .transf-eq {inj₂ y} =
-      isEquiv .trans (∘-cong (Z .fam .refl*) id-left) (isEquiv .trans id-left id-right)
+    coproducts .copair-ext {X} {Y} {Z} f .famf-eq .transf-eq {inj₁ x} = subst-∘ Z id-right
+    coproducts .copair-ext {X} {Y} {Z} f .famf-eq .transf-eq {inj₂ y} = subst-∘ Z id-right
+
+  module predicates (T : HasTerminal 𝒞) where
+
+    open Category 𝒞
+    open HasCoproducts
+    open HasTerminal
+    open _⇒f_
+
+    𝟚 : Obj
+    𝟚 = coproducts .coprod (simple[ 𝟙 , T .witness ]) (simple[ 𝟙 , T .witness ])
+
+    𝟚ₛ : Setoid os es
+    𝟚ₛ = +-setoid 𝟙 𝟙
+
+    private
+      predicate-transf : ∀ (X : Obj) x y → X .fam .Fam.fm x ⇒ 𝟚 .fam .Fam.fm y
+      predicate-transf X x (inj₁ _) = T .is-terminal .IsTerminal.to-terminal
+      predicate-transf X x (inj₂ _) = T .is-terminal .IsTerminal.to-terminal
+
+      predicate-natural : ∀ (X : Obj) {x₁} {x₂} {y₁} {y₂}
+        (x-eq : X .idx .Setoid._≈_ x₁ x₂)
+        (y-eq : 𝟚ₛ .Setoid._≈_ y₁ y₂) →
+        (predicate-transf X x₂ y₂ ∘ X .fam .Fam.subst x-eq) ≈
+          (𝟚 .fam .Fam.subst {y₁} {y₂} y-eq ∘ predicate-transf X x₁ y₁)
+      predicate-natural X {y₁ = inj₁ _} {inj₁ _} x-eq y-eq =
+        IsTerminal.to-terminal-unique (T .is-terminal) _ _
+      predicate-natural X {y₁ = inj₂ _} {inj₂ _} x-eq y-eq =
+        IsTerminal.to-terminal-unique (T .is-terminal) _ _
+
+    predicate : ∀ {X : Obj} → prop-setoid._⇒_ (X .idx) 𝟚ₛ → Mor X 𝟚
+    predicate f .idxf = f
+    predicate {X} f .famf .transf x = predicate-transf X x (f .prop-setoid._⇒_.func x)
+    predicate {X} f .famf .natural {x₁} {x₂} x₁≈x₂ =
+      predicate-natural X {y₁ = f .prop-setoid._⇒_.func x₁} x₁≈x₂
+        (f .prop-setoid._⇒_.func-resp-≈ x₁≈x₂)
 
   -- Fam(𝒞) is discretely cocomplete
   module _ where
@@ -490,13 +496,6 @@ module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
       ∎
       where open ≈-Reasoning isEquiv
 
-  -- If 𝒞 has products, then so does the category of families. FIXME:
-  -- redo the core of this to just get monoidal products from monoidal
-  -- products. Even better, if we have monoidal products in each fibre
-  -- and reindexing preserves them, then we get monoidal products in
-  -- the total category.
-  --
-  -- FIXME: could this be generalised to all limits?
   module products (P : HasProducts 𝒞) where
 
     open Category 𝒞
@@ -507,8 +506,7 @@ module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
     _⊗_ : Obj → Obj → Obj
     (X ⊗ Y) .idx = ⊗-setoid (X .idx) (Y .idx)
     (X ⊗ Y) .fam .fm (x , y) = P .prod (X .fam .fm x) (Y .fam .fm y)
-    (X ⊗ Y) .fam .subst (e₁ , e₂) =
-      prod-m P (X .fam .subst e₁) (Y .fam .subst e₂)
+    (X ⊗ Y) .fam .subst (e₁ , e₂) = prod-m P (X .fam .subst e₁) (Y .fam .subst e₂)
     (X ⊗ Y) .fam .refl* =
       begin
         prod-m P (X .fam .subst _) (Y .fam .subst _)
@@ -525,6 +523,10 @@ module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
       ≈⟨ prod-m-comp P _ _ _ _ ⟩
         prod-m P (X .fam .subst _) (Y .fam .subst _) ∘ prod-m P (X .fam .subst _) (Y .fam .subst _)
       ∎ where open ≈-Reasoning isEquiv
+
+    pair-id : ∀ {x y} → P .pair (P .p₁ {x} {y}) (id _ ∘ (id _ ∘ P .p₂)) ≈ id _
+    pair-id = ≈-trans (P .pair-cong ≈-refl (≈-trans id-left id-left))
+                      (≈-trans (≈-sym (P .pair-cong id-right id-right)) (P .pair-ext (id _)))
 
     products : HasProducts cat
     products .prod = _⊗_
@@ -570,27 +572,9 @@ module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
         P .pair (f₂ .famf .transf x) (g₂ .famf .transf x)
       ∎ where open ≈-Reasoning isEquiv
     products .pair-p₁ {X} {Y} {Z} f g .idxf-eq = Setoid-products _ _ .pair-p₁ _ _
-    products .pair-p₁ {X} {Y} {Z} f g .famf-eq ._≃f_.transf-eq {x} =
-      begin
-        Y .fam .subst _ ∘ (id _ ∘ (P .p₁ ∘ P .pair (f .famf .transf x) (g .famf .transf x)))
-      ≈⟨ ∘-cong₂ id-left ⟩
-        Y .fam .subst _ ∘ (P .p₁ ∘ P .pair (f .famf .transf x) (g .famf .transf x))
-      ≈⟨ ∘-cong (Y .fam .refl*) (P .pair-p₁ _ _) ⟩
-        id _ ∘ f .famf .transf x
-      ≈⟨ id-left ⟩
-        f .famf .transf x
-      ∎ where open ≈-Reasoning isEquiv
+    products .pair-p₁ {X} {Y} {Z} f g .famf-eq ._≃f_.transf-eq {x} = subst-∘ Y (P .pair-p₁ _ _)
     products .pair-p₂ {X} {Y} {Z} f g .idxf-eq = Setoid-products _ _ .pair-p₂ _ _
-    products .pair-p₂ {X} {Y} {Z} f g .famf-eq ._≃f_.transf-eq {x} =
-      begin
-        Z .fam .subst _ ∘ (id _ ∘ (P .p₂ ∘ P .pair (f .famf .transf x) (g .famf .transf x)))
-      ≈⟨ ∘-cong₂ id-left ⟩
-        Z .fam .subst _ ∘ (P .p₂ ∘ P .pair (f .famf .transf x) (g .famf .transf x))
-      ≈⟨ ∘-cong (Z .fam .refl*) (P .pair-p₂ _ _) ⟩
-        id _ ∘ g .famf .transf x
-      ≈⟨ id-left ⟩
-        g .famf .transf x
-      ∎ where open ≈-Reasoning isEquiv
+    products .pair-p₂ {X} {Y} {Z} f g .famf-eq ._≃f_.transf-eq {x} = subst-∘ Z (P .pair-p₂ _ _)
     products .pair-ext f .idxf-eq = Setoid-products _ _ .pair-ext _
     products .pair-ext {X}{Y}{Z} f .famf-eq ._≃f_.transf-eq {x} =
       begin
@@ -636,59 +620,17 @@ module CategoryOfFamilies {o m e} os es (𝒞 : Category o m e) where
     strongCoproducts .copair-in₁ f g .idxf-eq ._≈s_.func-eq (w₁≈w₂ , x₁≈x₂) =
       f .idxf ._⇒s_.func-resp-≈ (w₁≈w₂ , x₁≈x₂)
     strongCoproducts .copair-in₁ {W} {X} {Y} {Z} f g .famf-eq ._≃f_.transf-eq {w , x} =
-      begin
-        Z .fam .subst _ ∘ (id _ ∘ (f .famf .transf (w , x) ∘ P .pair (P .p₁) (id _ ∘ (id _ ∘ P .p₂))))
-      ≈⟨ ∘-cong ≈-refl id-left ⟩
-        Z .fam .subst _ ∘ (f .famf .transf (w , x) ∘ P .pair (P .p₁) (id _ ∘ (id _ ∘ P .p₂)))
-      ≈⟨ ∘-cong ≈-refl (∘-cong ≈-refl (P .pair-cong ≈-refl (≈-trans id-left id-left))) ⟩
-        Z .fam .subst _ ∘ (f .famf .transf (w , x) ∘ P .pair (P .p₁) (P .p₂))
-      ≈˘⟨ ∘-cong ≈-refl (∘-cong ≈-refl (P .pair-cong id-right id-right)) ⟩
-        Z .fam .subst _ ∘ (f .famf .transf (w , x) ∘ P .pair (P .p₁ ∘ id _) (P .p₂ ∘ id _))
-      ≈⟨ ∘-cong ≈-refl (∘-cong ≈-refl (P .pair-ext (id _))) ⟩
-        Z .fam .subst _ ∘ (f .famf .transf (w , x) ∘ id _)
-      ≈⟨ ∘-cong (Z .fam .refl*) id-right ⟩
-        id _ ∘ f .famf .transf (w , x)
-      ≈⟨ id-left ⟩
-        f .famf .transf (w , x)
-      ∎ where open ≈-Reasoning isEquiv
+      subst-∘ Z (≈-trans (∘-cong ≈-refl pair-id) id-right)
     strongCoproducts .copair-in₂ f g .idxf-eq ._≈s_.func-eq (w₁≈w₂ , y₁≈y₂) =
       g .idxf ._⇒s_.func-resp-≈ (w₁≈w₂ , y₁≈y₂)
     strongCoproducts .copair-in₂ {W} {X} {Y} {Z} f g .famf-eq ._≃f_.transf-eq {w , y} =
-      begin
-        Z .fam .subst _ ∘ (id _ ∘ (g .famf .transf (w , y) ∘ P .pair (P .p₁) (id _ ∘ (id _ ∘ P .p₂))))
-      ≈⟨ ∘-cong ≈-refl id-left ⟩
-        Z .fam .subst _ ∘ (g .famf .transf (w , y) ∘ P .pair (P .p₁) (id _ ∘ (id _ ∘ P .p₂)))
-      ≈⟨ ∘-cong ≈-refl (∘-cong ≈-refl (P .pair-cong ≈-refl (≈-trans id-left id-left))) ⟩
-        Z .fam .subst _ ∘ (g .famf .transf (w , y) ∘ P .pair (P .p₁) (P .p₂))
-      ≈˘⟨ ∘-cong ≈-refl (∘-cong ≈-refl (P .pair-cong id-right id-right)) ⟩
-        Z .fam .subst _ ∘ (g .famf .transf (w , y) ∘ P .pair (P .p₁ ∘ id _) (P .p₂ ∘ id _))
-      ≈⟨ ∘-cong ≈-refl (∘-cong ≈-refl (P .pair-ext (id _))) ⟩
-        Z .fam .subst _ ∘ (g .famf .transf (w , y) ∘ id _)
-      ≈⟨ ∘-cong (Z .fam .refl*) id-right ⟩
-        id _ ∘ g .famf .transf (w , y)
-      ≈⟨ id-left ⟩
-        g .famf .transf (w , y)
-      ∎ where open ≈-Reasoning isEquiv
+      subst-∘ Z (≈-trans (∘-cong ≈-refl pair-id) id-right)
     strongCoproducts .copair-ext h .idxf-eq ._≈s_.func-eq {w₁ , inj₁ x₁} {w₂ , inj₁ x₂} (w₁≈w₂ , x₁≈x₂) =
       h .idxf ._⇒s_.func-resp-≈ (w₁≈w₂ , x₁≈x₂)
     strongCoproducts .copair-ext h .idxf-eq ._≈s_.func-eq {w₁ , inj₂ y₁} {w₂ , inj₂ y₂} (w₁≈w₂ , y₁≈y₂) =
       h .idxf ._⇒s_.func-resp-≈ (w₁≈w₂ , y₁≈y₂)
     strongCoproducts .copair-ext {W} {X} {Y} {Z} h .famf-eq ._≃f_.transf-eq {w , inj₁ x} =
-      begin
-        Z .fam .subst _ ∘ (id _ ∘ (h .famf .transf (w , inj₁ x) ∘ P .pair (P .p₁) (id _ ∘ (id _ ∘ P .p₂))))
-      ≈⟨ ∘-cong ≈-refl id-left ⟩
-        Z .fam .subst _ ∘ (h .famf .transf (w , inj₁ x) ∘ P .pair (P .p₁) (id _ ∘ (id _ ∘ P .p₂)))
-      ≈⟨ ∘-cong ≈-refl (∘-cong ≈-refl (P .pair-cong ≈-refl (≈-trans id-left id-left))) ⟩
-        Z .fam .subst _ ∘ (h .famf .transf (w , inj₁ x) ∘ P .pair (P .p₁) (P .p₂))
-      ≈˘⟨ ∘-cong ≈-refl (∘-cong ≈-refl (P .pair-cong id-right id-right)) ⟩
-        Z .fam .subst _ ∘ (h .famf .transf (w , inj₁ x) ∘ P .pair (P .p₁ ∘ id _) (P .p₂ ∘ id _))
-      ≈⟨ ∘-cong ≈-refl (∘-cong ≈-refl (P .pair-ext (id _))) ⟩
-        Z .fam .subst _ ∘ (h .famf .transf (w , inj₁ x) ∘ id _)
-      ≈⟨ ∘-cong (Z .fam .refl*) id-right ⟩
-        id _ ∘ h .famf .transf (w , inj₁ x)
-      ≈⟨ id-left ⟩
-        h .famf .transf (w , inj₁ x)
-      ∎ where open ≈-Reasoning isEquiv
+      subst-∘ Z (≈-trans (∘-cong ≈-refl pair-id) id-right)
     strongCoproducts .copair-ext {W} {X} {Y} {Z} h .famf-eq ._≃f_.transf-eq {w , inj₂ y} =
       begin
         Z .fam .subst _ ∘ (id _ ∘ (h .famf .transf (w , inj₂ y) ∘ P .pair (P .p₁) (id _ ∘ (id _ ∘ P .p₂))))
@@ -909,10 +851,10 @@ module Singletons {o m e} os es {𝒞 : Category o m e} where
 -- Set-indexed coproducts of families are stable, given index equality at carrier level
 module StableCoproducts {o m e os} (𝒞 : Category o m e) where
 
-  open import Data.Product using (Σ; proj₁; proj₂)
-  open import prop using (∃ₛ; Prf)
+  open import Data.Product using (proj₁; proj₂)
+  open import prop using (∃ₛ)
   open prop.∃ₚ using (fst; snd)
-  open import functor using (Functor; HasColimits; Colimit; NatTrans; constF)
+  open import functor using (Functor)
   import indexed-coproducts
 
   open CategoryOfFamilies os os 𝒞
@@ -940,7 +882,6 @@ module StableCoproducts {o m e os} (𝒞 : Category o m e) where
   bigCoproducts-stable : IdxStable
   bigCoproducts-stable {S} {D} {x} {y} f g = record { E = E ; leg = leg ; h = h ; eq = eq }
     where
-      -- Component and index in coproduct for each index of y
       p : y .idx ⇒ (∐ S D) .idx
       p = Mor-∘ (f .bwd) g .idxf
 
@@ -952,7 +893,6 @@ module StableCoproducts {o m e os} (𝒞 : Category o m e) where
 
       pfam = Mor-∘ (f .bwd) g .famf
 
-      -- Summand of y at s: indices of y mapped into component s
       E : Functor (setoid→category S) cat
       E .fobj s .idx .Carrier = ∃ₛ (y .idx .Carrier) (λ i → S ._≈_ (sOf i) s)
       E .fobj s .idx ._≈_ (i , _) (j , _) = y .idx ._≈_ i j
@@ -974,7 +914,6 @@ module StableCoproducts {o m e os} (𝒞 : Category o m e) where
       E .fmor-comp _ _ .idxf-eq .func-eq i≈j = i≈j
       E .fmor-comp _ _ .famf-eq .transf-eq {i , _} = ≈-transC id-rightC (≈-transC (y .fam .indexed-family.Fam.refl*) (≈-symC (≈-transC id-leftC id-leftC)))
 
-      -- Map from summand of y to summand of x at same index
       leg : ∀ s → Mor (E .fobj s) (D .fobj s)
       leg s .idxf .func (i , pf) = D .fmor ⟪ pf ⟫ .idxf .func (dOf i)
       leg s .idxf .func-resp-≈ {i , pf} {j , pf'} i≈j =
@@ -1002,7 +941,6 @@ module StableCoproducts {o m e os} (𝒞 : Category o m e) where
           legresp : D .fobj s .idx ._≈_ (D .fmor ⟪ pf ⟫ .idxf .func (dOf i)) (D .fmor ⟪ pf' ⟫ .idxf .func (dOf j))
           legresp = leg s .idxf .func-resp-≈ {i , pf} {j , pf'} i≈j
 
-          -- Transport along composite proof as two-step transport, since proofs are definitionally equal
           q₂ : D .fobj s .idx ._≈_ (D .fmor ⟪ pf' ⟫ .idxf .func (D .fmor ⟪ e₀ ⟫ .idxf .func (dOf i))) (D .fmor ⟪ pf ⟫ .idxf .func (dOf i))
           q₂ = D .fobj s .idx .sym (D .fmor-comp ⟪ pf' ⟫ ⟪ e₀ ⟫ .idxf-eq .func-eq (D .fobj (sOf i) .idx .refl))
 
@@ -1020,7 +958,6 @@ module StableCoproducts {o m e os} (𝒞 : Category o m e) where
                       (≈-transC (assocC _ _ _)
                         (∘-cong₂C (Dcomp .famf-eq .transf-eq {dOf i})))))))
 
-      -- Decomposition of y into summands
       fwd-h : Mor (∐ S E) y
       fwd-h .idxf .func (s , i , _) = i
       fwd-h .idxf .func-resp-≈ {s₁ , i , _} {s₂ , j , _} (_ , i≈j) = i≈j
@@ -1078,11 +1015,9 @@ module StableCoproducts {o m e os} (𝒞 : Category o m e) where
           EQ : x .idx ._≈_ (f .fwd .idxf .func ŝ) w
           EQ = x .idx .trans (x .idx .sym q₃) (f .fwd∘bwd≈id .idxf-eq .func-eq (x .idx .refl {w}))
 
-          -- Transport of leg as transport in coproduct, up to transport along reflexivity
           insert : D .fmor ⟪ pf ⟫ .famf .transf (dOf i) ≈C (∐ S D) .fam .indexed-family.Fam.subst symapex
           insert = ≈-symC (≈-transC (∘-cong₁C (D .fobj s .fam .indexed-family.Fam.refl*)) id-leftC)
 
-          -- Identity on summand, by naturality and inverse law of isomorphism
           roundtrip : (x .fam .indexed-family.Fam.subst EQ
                         ∘C (f .fwd .famf .transf ŝ
                           ∘C (D .fmor ⟪ pf ⟫ .famf .transf (dOf i) ∘C f .bwd .famf .transf w)))

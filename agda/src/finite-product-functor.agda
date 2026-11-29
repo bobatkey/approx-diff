@@ -24,8 +24,6 @@ record FPFunctor : Set (o₁ ⊔ m₁ ⊔ e₁ ⊔ o₂ ⊔ m₂ ⊔ e₂) where
       IsProduct 𝒞 x y xy p₁ p₂ →
       IsProduct 𝒟 (F.fobj x) (F.fobj y) (F.fobj xy) (F.fmor p₁) (F.fmor p₂)
 
--- If a functor preserves the empty diagram, then it preserves terminal objects
-
 open import empty-diagram using (IsLimit→IsTerminal; terminal→limit)
 open import product-diagram using (IsLimit→IsProduct; product→limit)
 
@@ -33,8 +31,6 @@ mk-preserve-terminal : preserve-limits-of-shape empty-diagram.cat F →
                        ∀ t → IsTerminal 𝒞 t → IsTerminal 𝒟 (F.fobj t)
 mk-preserve-terminal F-preserve t t-terminal =
     IsLimit→IsTerminal 𝒟 (F-preserve _ t _ (terminal→limit 𝒞 t-terminal))
-
--- If a functor preserves product-shaped limits, then it preserves products
 
 mk-preserve-products : preserve-limits-of-shape product-diagram.cat F →
                        ∀ (x y xy : 𝒞.obj) (p₁ : xy 𝒞.⇒ x) (p₂ : xy 𝒞.⇒ y) →
@@ -50,8 +46,7 @@ preserve-fp→FPFunctor : preserve-limits-of-shape empty-diagram.cat F →
 preserve-fp→FPFunctor preserve-empty preserve-product .FPFunctor.preserve-terminal = mk-preserve-terminal preserve-empty
 preserve-fp→FPFunctor preserve-empty preserve-product .FPFunctor.preserve-products = mk-preserve-products preserve-product
 
-continuous→FPFunctor : (∀ (𝒮 : Category 0ℓ 0ℓ 0ℓ) → preserve-limits-of-shape 𝒮 F) →
-                       FPFunctor
+continuous→FPFunctor : (∀ (𝒮 : Category 0ℓ 0ℓ 0ℓ) → preserve-limits-of-shape 𝒮 F) → FPFunctor
 continuous→FPFunctor preserve-all = preserve-fp→FPFunctor (preserve-all _) (preserve-all _)
 
 module _ (𝒞T : HasTerminal 𝒞) (𝒟T : HasTerminal 𝒟) where
@@ -141,8 +136,8 @@ module _ (𝒞P : HasProducts 𝒞) (𝒟P : HasProducts 𝒟) where
       ∎
       where open ≈-Reasoning 𝒟.isEquiv
 
-    F-p₁' : ∀ {x y} → F.fmor (𝒞P.p₁ {x} {y}) 𝒟.≈ (𝒟P.p₁ 𝒟.∘ mul⁻¹)
-    F-p₁' {x} {y} = 𝒟.≈-sym (𝒟P.pair-p₁ _ _)
+    F-p₁-inv : ∀ {x y} → F.fmor (𝒞P.p₁ {x} {y}) 𝒟.≈ (𝒟P.p₁ 𝒟.∘ mul⁻¹)
+    F-p₁-inv {x} {y} = 𝒟.≈-sym (𝒟P.pair-p₁ _ _)
 
     F-p₂ : ∀ {x y} → (F.fmor (𝒞P.p₂ {x} {y}) 𝒟.∘ mul) 𝒟.≈ 𝒟P.p₂
     F-p₂ {x} {y} = begin

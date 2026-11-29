@@ -43,7 +43,7 @@ private
 
 open Sh using (Sort; mkSort)
 open polynomial-functor using (Poly; #c; constant-free; constant-free-go; extend)
-open prop-setoid using (mk-≃m)
+open prop-setoid using (pointwise)
 open prop-setoid._⇒_
 open Functor
 open F𝒞.Obj
@@ -498,7 +498,7 @@ module FibrewiseMu {n : ℕ} (P : Poly F𝒞.cat (sucℕ n)) (ε : Fin (n +ℕ #
   fb-≃ : Category._≈_ F𝒢.cat
            (Category._∘_ F𝒢.cat fwd-mor bwd-mor) (Category.id F𝒢.cat _)
   fb-≃ .idxf-eq =
-    mk-≃m (λ s → c-bf P (λ c → c) ρ₀ ρ₀ d₁₀ d₂₀ rel₀ s)
+    pointwise (λ s → c-bf P (λ c → c) ρ₀ ρ₀ d₁₀ d₂₀ rel₀ s)
   fb-≃ .famf-eq .transf-eq {s} =
     ≈-trans (∘-cong₂ id-left)
       (≈-trans (∘-cong₂ (≈-trans (≈-sym (assoc _ _ _))
@@ -510,7 +510,7 @@ module FibrewiseMu {n : ℕ} (P : Poly F𝒞.cat (sucℕ n)) (ε : Fin (n +ℕ #
   bf-≃ : Category._≈_ F𝒢.cat
            (Category._∘_ F𝒢.cat bwd-mor fwd-mor) (Category.id F𝒢.cat _)
   bf-≃ .idxf-eq =
-    mk-≃m (λ w → c-fb P (λ c → c) ρ₀ ρ₀ d₁₀ d₂₀ rel₀ w)
+    pointwise (λ w → c-fb P (λ c → c) ρ₀ ρ₀ d₁₀ d₂₀ rel₀ w)
   bf-≃ .famf-eq .transf-eq {w} =
     ≈-trans (∘-cong₂ id-left)
       (≈-trans (∘-cong₂ (≈-trans (assoc _ _ _)

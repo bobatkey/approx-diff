@@ -7,11 +7,11 @@ open import Data.Product using (_,_)
 open import prop using (_∧_; _,_; proj₁; proj₂; ⊤; tt; ∃; LiftP; lower; _∨_; inj₁; inj₂; lift)
 open import basics using (IsPreorder; IsMeet; IsTop; IsResidual; monoidOfMeet; IsJoin; IsBigJoin)
 open import prop-setoid
-  using (idS; Setoid; IsEquivalence; _∘S_; ∘S-cong;
-         ⊗-setoid; project₁; project₂; pair; +-setoid; inject₁; inject₂;
+  using (idS; Setoid; _∘S_;
+         ⊗-setoid; project₁; project₂; pair;
          module ≈-Reasoning)
-  renaming (_⇒_ to _⇒s_; _≃m_ to _≈s_; ≃m-isEquivalence to ≈s-isEquivalence)
-open import setoid-cat using (SetoidCat; Setoid-products; Setoid-coproducts)
+  renaming (_⇒_ to _⇒s_; _≃m_ to _≈s_)
+open import setoid-cat using (SetoidCat; Setoid-products)
 
 record Predicate (X : Setoid o e) : Set (suc (suc o ⊔ suc e)) where
   no-eta-equality
@@ -96,7 +96,6 @@ _⟨_⟩m : ∀ {X Y : Setoid o e} {P Q : Predicate X} → P ⊑ Q → (f : X �
 []-&& : ∀ {X Y : Setoid o e} {P Q : Predicate Y} {f : X ⇒s Y} → ((P [ f ]) && (Q [ f ])) ⊑ (P && Q) [ f ]
 []-&& .*⊑* x ϕ = ϕ
 
--- Universal quantification
 ⋀ : ∀ {X Y : Setoid o e} → Predicate (⊗-setoid X Y) → Predicate X
 ⋀ P .Predicate.pred x = ∀ y → P .Predicate.pred (x , y)
 ⋀ {X} {Y} P .Predicate.pred-≃ x₁≈x₂ p y = P .Predicate.pred-≃ (x₁≈x₂ , Y .Setoid.refl) (p y)
@@ -133,9 +132,6 @@ Ex-frobenius : ∀ {X Y : Setoid o e} {P : Predicate (⊗-setoid X Y)} {Q : Pred
               Ex (P && (Q [ project₁ ])) ⊑ (Ex P && Q)
 Ex-frobenius {X} {Y} {P} {Q} .*⊑* x (y , p , q) = (y , p) , q
 
--- And the inverse...
-
--- Top
 TT : ∀ {X} → Predicate X
 TT .Predicate.pred x = ⊤
 TT .Predicate.pred-≃ _ tt = tt
@@ -146,7 +142,6 @@ TT-isTop .IsTop.≤-top .*⊑* x _ = tt
 []-TT : ∀ {X Y} {f : X ⇒s Y} → TT ⊑ TT [ f ]
 []-TT .*⊑* _ tt = tt
 
--- Residuals / implication
 _==>_ : ∀ {X : Setoid o e} → Predicate X → Predicate X → Predicate X
 (P ==> Q) .Predicate.pred x = P .Predicate.pred x → Q .Predicate.pred x
 _==>_ {X} P Q .Predicate.pred-≃ x₁≈x₂ ϕ p =
@@ -159,8 +154,6 @@ _==>_ {X} P Q .Predicate.pred-≃ x₁≈x₂ ϕ p =
 []-==> : ∀ {X Y : Setoid o e}{P Q : Predicate Y}{f : X ⇒s Y} → ((P [ f ]) ==> (Q [ f ])) ⊑ (P ==> Q) [ f ]
 []-==> .*⊑* x z = z
 
-
--- Joins / disjunction
 _++_ : ∀ {X} → Predicate X → Predicate X → Predicate X
 (P ++ Q) .Predicate.pred x = (P .Predicate.pred x) ∨ (Q .Predicate.pred x)
 (P ++ Q) .Predicate.pred-≃ x₁≈x₂ (inj₁ p) = inj₁ (P .Predicate.pred-≃ x₁≈x₂ p)
@@ -175,7 +168,6 @@ _++_ : ∀ {X} → Predicate X → Predicate X → Predicate X
 []-++ : ∀ {X Y} {P Q : Predicate Y} {f : X ⇒s Y} → ((P ++ Q) [ f ]) ⊑ ((P [ f ]) ++ (Q [ f ]))
 []-++ .*⊑* x p = p
 
--- Big joins
 ⋁ : ∀ {X} (I : Set 0ℓ) → (I → Predicate X) → Predicate X
 ⋁ I P .Predicate.pred x = ∃ I λ i → P i .Predicate.pred x
 ⋁ I P .Predicate.pred-≃ x₁≈x₂ (i , p) = i , P i .Predicate.pred-≃ x₁≈x₂ p
@@ -199,8 +191,6 @@ dup = pair (idS _) (idS _)
 
 refl : ∀ {X} → TT ⊑ Eq X [ dup ]
 refl {X} .*⊑* x tt .lower = X .Setoid.refl
-
--- subst : ∀ {X}
 
 open import predicate-system
 

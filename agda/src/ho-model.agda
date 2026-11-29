@@ -11,7 +11,7 @@ open import categories
 import polynomial-functor
 open import cmon-enriched
   using (CMonEnriched; product-cmon-enriched; op-cmon-enriched; Biproduct; biproducts→products)
-open import functor using (HasLimits; op-colimit; limits→limits'; Colimit; _∘F_; NatTrans; colambda-unique; constF; functor-preserve-iso)
+open import functor using (HasLimitCones; op-colimit; cones→limits; Colimit; _∘F_; NatTrans; colambda-unique; constF; functor-preserve-iso)
 open import categories using (setoid→category)
 import fam
 import indexed-coproducts
@@ -51,7 +51,7 @@ module Interpretation
   (𝒞-products : HasProducts 𝒞)
   (𝒟 : Category (suc 0ℓ) 0ℓ 0ℓ)
   (𝒟-cmon : CMonEnriched 𝒟)
-  (𝒟-limits : ∀ (𝒮 : Category 0ℓ 0ℓ 0ℓ) → HasLimits 𝒮 𝒟)
+  (𝒟-limits : ∀ (𝒮 : Category 0ℓ 0ℓ 0ℓ) → HasLimitCones 𝒮 𝒟)
   (𝒟-terminal : HasTerminal 𝒟)
   (𝒟-biproducts : ∀ x y → Biproduct 𝒟-cmon x y)
   (F : Functor 𝒞 𝒟)
@@ -75,7 +75,7 @@ module Interpretation
 
   open import fam-exponentials 0ℓ 0ℓ
     𝒟 𝒟-cmon 𝒟-biproducts
-    (indexed-family.hasSetoidProducts 0ℓ 0ℓ 𝒟 λ A → limits→limits' (𝒟-limits _))
+    (indexed-family.hasSetoidProducts 0ℓ 0ℓ 𝒟 λ A → cones→limits (𝒟-limits _))
     renaming ( exponentials to Fam⟨𝒟⟩-exponentials
              ; products     to Fam⟨𝒟⟩-products
              )

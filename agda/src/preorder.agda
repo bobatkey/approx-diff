@@ -6,7 +6,7 @@ open import Level
 open import prop
 open import Data.Unit using (tt)
 open import Data.Product using (_,_)
-open import basics
+open import basics using (IsPreorder)
 open import prop-setoid using (IsEquivalence)
 
 record Preorder : Set (suc 0ℓ) where
@@ -16,18 +16,14 @@ record Preorder : Set (suc 0ℓ) where
     _≤_          : Carrier → Carrier → Prop
     ≤-isPreorder : IsPreorder _≤_
 
-  open IsPreorder ≤-isPreorder
-    renaming (refl to ≤-refl; trans to ≤-trans)
-    using (isEquivalence; _≃_) public
-  open IsEquivalence isEquivalence
-    renaming (refl to ≃-refl; sym to ≃-sym; trans to ≃-trans) public
+  open IsPreorder ≤-isPreorder renaming (refl to ≤-refl; trans to ≤-trans) using (isEquivalence; _≃_) public
+  open IsEquivalence isEquivalence renaming (refl to ≃-refl; sym to ≃-sym; trans to ≃-trans) public
 
   infix 4 _≤_
 
 module _ where
   open Preorder
 
-  -- Monotone functions
   record _=>_ (A B : Preorder) : Set where
     open Preorder
     private
@@ -74,8 +70,7 @@ module _ where
   open _≃m_
 
   ∘-cong : ∀ {A B C : Preorder} {f₁ f₂ : B => C} {g₁ g₂ : A => B} → f₁ ≃m f₂ → g₁ ≃m g₂ → (f₁ ∘ g₁) ≃m (f₂ ∘ g₂)
-  ∘-cong {A}{B}{C} {f₁ = f₁} f₁≃f₂ g₁≃g₂ .eqfun x =
-    C .≃-trans (resp-≃ f₁ (g₁≃g₂ .eqfun x)) (f₁≃f₂ .eqfun _)
+  ∘-cong {A}{B}{C} {f₁ = f₁} f₁≃f₂ g₁≃g₂ .eqfun x = C .≃-trans (resp-≃ f₁ (g₁≃g₂ .eqfun x)) (f₁≃f₂ .eqfun _)
 
   id-left : ∀ {A B : Preorder} → {f : A => B} → (id ∘ f) ≃m f
   id-left {A} {B} .eqfun x = B .≃-refl
@@ -89,14 +84,12 @@ module _ where
 module _ where
   open Preorder
 
-  -- Unit preorder
   𝟙 : Preorder
   𝟙 .Carrier = Data.Unit.⊤
   𝟙 ._≤_ tt tt = ⊤
   𝟙 .≤-isPreorder .IsPreorder.refl = tt
   𝟙 .≤-isPreorder .IsPreorder.trans tt tt = tt
 
--- Lifting
 data LCarrier (X : Set) : Set where
   bottom : LCarrier X
   <_>    : X → LCarrier X
@@ -123,7 +116,6 @@ L X .Preorder.Carrier = LCarrier (X .Preorder.Carrier)
 L X .Preorder._≤_ = _≤L_ (X .Preorder.≤-isPreorder)
 L X .Preorder.≤-isPreorder = ≤L-isPreorder (X .Preorder.≤-isPreorder)
 
--- Binary products
 module _ where
   open Preorder
 
@@ -139,7 +131,6 @@ module _ where
   ×-≃ (x₁≤x₂ , x₂≤x₁) (y₁≤y₂ , y₂≤y₁) .proj₁ = x₁≤x₂ , y₁≤y₂
   ×-≃ (x₁≤x₂ , x₂≤x₁) (y₁≤y₂ , y₂≤y₁) .proj₂ = x₂≤x₁ , y₂≤y₁
 
--- Arbitrary products
 module _ (I : Set) (A : I → Preorder) where
   open Preorder
 

@@ -50,7 +50,6 @@ module _ {o₁ m₁ e₁} {𝒮 : Category o₁ m₁ e₁} (D : Functor 𝒮 �
     ∎ where open ≈-Reasoning isEquiv
 
   private
-    -- Transpose a cocone on D×B to a cocone on D.
     curry : ∀ x → NatTrans D×B (constF 𝒮 x) → NatTrans D (constF 𝒮 (E.exp B x))
     curry x α .transf s = E.lambda (α .transf s)
     curry x α .natural {s₁} {s₂} f =
@@ -188,6 +187,4 @@ module _ {o₁ m₁ e₁} {𝒮 : Category o₁ m₁ e₁} (B : obj) (D : Functo
 
       eq : ≃-NatTrans (swapN x (constFmor f ∘N B×-cocone)) (constFmor (f ∘ P.swap) ∘N ×B-cocone D B C)
       eq .transf-eq s =
-        ≈-trans (assoc _ _ _)
-          (≈-trans (∘-cong ≈-refl (≈-sym (P.swap-natural (C .cocone .transf s) (id B))))
-            (≈-sym (assoc _ _ _)))
+        tail-cong-assoc (≈-sym (P.swap-natural (C .cocone .transf s) (id B)))

@@ -87,7 +87,6 @@ record PredicateSystem : Set (suc (suc (o ⊔ m ⊔ e))) where
     ⋁-isJoin : ∀ {X} → IsBigJoin (⊑-isPreorder {X}) 0ℓ ⋁
     []-⋁     : ∀ {X Y I} {P : I → Predicate Y} {f : X 𝒞.⇒ Y} → (⋁ I P [ f ]) ⊑ ⋁ I (λ i → P i [ f ])
 
-  -- Derived properties of meets
   _[&&]_ : ∀ {X Y} → Predicate X → Predicate Y → Predicate (P.prod X Y)
   P [&&] Q = (P [ P.p₁ ]) && (Q [ P.p₂ ])
 
@@ -115,11 +114,9 @@ record PredicateSystem : Set (suc (suc (o ⊔ m ⊔ e))) where
     ∎
     where open ≤-Reasoning ⊑-isPreorder
 
-  --
   []-++⁻¹ : ∀ {X Y} {P Q : Predicate Y} {f : X 𝒞.⇒ Y} → ((P [ f ]) ++ (Q [ f ])) ⊑ ((P ++ Q) [ f ])
   []-++⁻¹ = ++-isJoin .IsJoin.[_,_] ((++-isJoin .IsJoin.inl) [ _ ]m) ((++-isJoin .IsJoin.inr) [ _ ]m)
 
-  -- Derived properties of products
   ⋀-[]⁻¹ : ∀ {X X' Y} {P : Predicate (P.prod X Y)} {f : X' 𝒞.⇒ X} → (⋀ P) [ f ] ⊑ (⋀ (P [ P.prod-m f (𝒞.id _) ]))
   ⋀-[]⁻¹ {X} {X'} {Y} {P} {f} = ⋀-lambda Φ
     where

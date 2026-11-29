@@ -11,9 +11,7 @@ open import categories using (Category; setoid→category)
 
 -- Families of objects over a setoid
 --
--- FIXME: restate this as "Functor (setoid→category A) 𝒞"
 --
--- FIXME: restate this as a displayed category
 module _ {o m e os es} (A : Setoid os es) (𝒞 : Category o m e) where
 
   open Setoid A
@@ -21,7 +19,6 @@ module _ {o m e os es} (A : Setoid os es) (𝒞 : Category o m e) where
 
   -- A family of elements indexed over a setoid (really a functor from
   -- the setoid-as-category)
-  -- FIXME: rename to distinguish from other functor we call Fam (Grothendieck construction for one of these)
   record Fam : Set (o ⊔ m ⊔ e ⊔ suc os ⊔ suc es) where
     no-eta-equality
     field
@@ -94,8 +91,7 @@ module _ {o m e} {os es} {𝒞 : Category o m e} {A : Setoid os es} where
   ≃f-isEquivalence .sym {f} {g} f≈g .transf-eq = ≈-sym (f≈g .transf-eq)
   ≃f-isEquivalence .trans {f} {g} {h} f≈g g≈h .transf-eq = isEquiv .trans (f≈g .transf-eq) (g≈h .transf-eq)
 
-  ∘f-cong : ∀ {P Q R} {f₁ f₂ : Q ⇒f R} {g₁ g₂ : P ⇒f Q} →
-      f₁ ≃f f₂ → g₁ ≃f g₂ → (f₁ ∘f g₁) ≃f (f₂ ∘f g₂)
+  ∘f-cong : ∀ {P Q R} {f₁ f₂ : Q ⇒f R} {g₁ g₂ : P ⇒f Q} → f₁ ≃f f₂ → g₁ ≃f g₂ → (f₁ ∘f g₁) ≃f (f₂ ∘f g₂)
   ∘f-cong f₁≈f₂ g₁≈g₂ .transf-eq = ∘-cong (f₁≈f₂ .transf-eq) (g₁≈g₂ .transf-eq)
 
   ≃f-id-left : ∀ {P Q} {f : P ⇒f Q} → (idf Q ∘f f) ≃f f
@@ -104,11 +100,9 @@ module _ {o m e} {os es} {𝒞 : Category o m e} {A : Setoid os es} where
   ≃f-id-right : ∀ {P Q} {f : P ⇒f Q} → (f ∘f idf P) ≃f f
   ≃f-id-right .transf-eq = id-right
 
-  ≃f-assoc : ∀ {P Q R S} (f : R ⇒f S) (g : Q ⇒f R) (h : P ⇒f Q) →
-      ((f ∘f g) ∘f h) ≃f (f ∘f (g ∘f h))
+  ≃f-assoc : ∀ {P Q R S} (f : R ⇒f S) (g : Q ⇒f R) (h : P ⇒f Q) → ((f ∘f g) ∘f h) ≃f (f ∘f (g ∘f h))
   ≃f-assoc f g h .transf-eq = assoc _ _ _
 
--- FIXME: families over a fixed setoid form a category
 
   constF : ∀ {x y} → x ⇒ y → constantFam A 𝒞 x ⇒f constantFam A 𝒞 y
   constF f .transf _ = f
@@ -117,8 +111,7 @@ module _ {o m e} {os es} {𝒞 : Category o m e} {A : Setoid os es} where
   constF-id : ∀ {x} → constF (id x) ≃f idf _
   constF-id .transf-eq = ≈-refl
 
-  constF-comp : ∀ {x y z} (f : y ⇒ z) (g : x ⇒ y) →
-                constF (f ∘ g) ≃f (constF f ∘f constF g)
+  constF-comp : ∀ {x y z} (f : y ⇒ z) (g : x ⇒ y) → constF (f ∘ g) ≃f (constF f ∘f constF g)
   constF-comp f g .transf-eq = ≈-refl
 
 ------------------------------------------------------------------------------
@@ -142,10 +135,8 @@ module _ {o m e o' m' e' os es}
   changeCat : Fam A 𝒞 → Fam A 𝒟
   changeCat P .fm a = F .fobj (P .fm a)
   changeCat P .subst a₁≈a₂ = F .fmor (P .subst a₁≈a₂)
-  changeCat P .refl* =
-    𝒟 .isEquiv .trans (F .fmor-cong (P .refl*)) (F .fmor-id)
-  changeCat P .trans* e₁ e₂ =
-    𝒟 .isEquiv .trans (F .fmor-cong (P .trans* e₁ e₂)) (F .fmor-comp _ _)
+  changeCat P .refl* = 𝒟 .isEquiv .trans (F .fmor-cong (P .refl*)) (F .fmor-id)
+  changeCat P .trans* e₁ e₂ = 𝒟 .isEquiv .trans (F .fmor-cong (P .trans* e₁ e₂)) (F .fmor-comp _ _)
 
   open _⇒f_
   open _≃f_
@@ -179,31 +170,14 @@ module _ {o m e o' m' e' os es}
   preserveConst⁻¹ x .transf a = 𝒟.id _
   preserveConst⁻¹ x .natural a₁≈a₂ = 𝒟.∘-cong (𝒟.≈-sym (F .fmor-id)) (𝒟.isEquiv .refl)
 
-  -- FIXME: preserves id and composition, and preserveConst is a natural isomorphism
-
-module _ {o m e o' m' e'} os es
-         {𝒞 : Category o m e}
-         {𝒟 : Category o' m' e'}
-         (A : Setoid os es)
-         {F G : Functor 𝒞 𝒟}
-         (α : NatTrans F G)
-  where
-
 ------------------------------------------------------------------------------
 -- reindexing of families (so that Fam is an indexed category)
---
--- FIXME: Codify what an indexed category is
---
--- Probably https://ncatlab.org/nlab/show/pseudofunctor specialised to
--- the case when the codomain is Cat
 module _ {o m e os es} {𝒞 : Category o m e} where
 
   open _⇒s_
   open Fam
 
-  -- NOTE: This requires that all proofs of setoid equalities are
-  -- equal for the iobj-id and iobj-trans to typecheck. This is why I
-  -- am using Prop.
+  -- Reindexing; its laws need any two proofs of a setoid equality to be equal
   _[_] : ∀ {X Y : Setoid os es} → Fam X 𝒞 → (Y ⇒s X) → Fam Y 𝒞
   _[_] P f .fm w    = P .fm (f .func w)
   _[_] P f .subst e = P .subst (f .func-resp-≈ e)
@@ -219,8 +193,7 @@ module _ {o m e os es} {𝒞 : Category o m e} where
   reindex-id .transf x = id _
   reindex-id .natural x₁≈x₂ = id-swap
 
-  reindex-comp : ∀ {X Y Z} {f : Y ⇒s Z} {g : X ⇒s Y} {P : Fam Z 𝒞} →
-                 ((P [ f ]) [ g ]) ⇒f (P [ f ∘S g ])
+  reindex-comp : ∀ {X Y Z} {f : Y ⇒s Z} {g : X ⇒s Y} {P : Fam Z 𝒞} → ((P [ f ]) [ g ]) ⇒f (P [ f ∘S g ])
   reindex-comp .transf x = id _
   reindex-comp .natural _ = id-swap
 
@@ -230,8 +203,7 @@ module _ {o m e os es} {𝒞 : Category o m e} where
 
   reindex-≈ : ∀ {X Y} {P : Fam X 𝒞} (f g : Y ⇒s X) → f ≈s g → (P [ f ]) ⇒f (P [ g ])
   reindex-≈ {Y = Y} {P = P} f g f≈g .transf x = P .subst (f≈g .func-eq (Y .Setoid.refl))
-  reindex-≈ {Y = Y} {P = P} f g f≈g .natural y₁≈y₂ =
-    isEquiv .trans (≈-sym (P .trans* _ _)) (P .trans* _ _)
+  reindex-≈ {Y = Y} {P = P} f g f≈g .natural y₁≈y₂ = isEquiv .trans (≈-sym (P .trans* _ _)) (P .trans* _ _)
 
   open _≃f_
 
@@ -242,8 +214,7 @@ module _ {o m e os es} {𝒞 : Category o m e} where
     (reindex-f f g₁ ∘f reindex-f f g₂) ≃f reindex-f f (g₁ ∘f g₂)
   reindex-f-comp g₁ g₂ .transf-eq = isEquiv .refl
 
-  reindex-f-id : ∀ {X Y} (P : Fam X 𝒞) (f : Y ⇒s X) →
-    reindex-f f (idf P) ≃f idf (P [ f ])
+  reindex-f-id : ∀ {X Y} (P : Fam X 𝒞) (f : Y ⇒s X) → reindex-f f (idf P) ≃f idf (P [ f ])
   reindex-f-id P f .transf-eq = isEquiv .refl
 
   reindex-sq :
@@ -265,8 +236,6 @@ module _ {o m e os es} {𝒞 : Category o m e} where
     (f₁≈f₂ : f₁ ≈s f₂) (g₁≈g₂ : g₁ ≈s g₂) →
        (reindex-≈ (f₁ ∘S g₁) (f₂ ∘S g₂) (∘S-cong f₁≈f₂ g₁≈g₂) ∘f reindex-comp {P = P})
     ≃f (reindex-comp ∘f (reindex-≈ g₁ g₂ g₁≈g₂ ∘f reindex-f g₁ (reindex-≈ f₁ f₂ f₁≈f₂)))
-    -- FIXME: better as horizontal composition? then we are using the
-    -- interchange law.
   reindex-comp-≈ P f₁≈f₂ g₁≈g₂ .transf-eq {x} =
     begin
       P .subst _ ∘ id _               ≈⟨ id-right ⟩
@@ -305,7 +274,7 @@ module _ {o m e os es} {𝒞 : Category o m e} where
 
   reindex-id-natural : ∀ {X} {P Q : Fam X 𝒞} (f : P ⇒f Q) →
       (reindex-f (idS X) f ∘f reindex-id) ≃f (reindex-id ∘f f)
-  reindex-id-natural {X} {P} {Q} f .transf-eq {x} = id-swap'
+  reindex-id-natural {X} {P} {Q} f .transf-eq {x} = id-swap-sym
 
   reindex-comp-natural : ∀ {X Y Z} {P Q : Fam Z 𝒞}
    (g : Y ⇒s Z) (h : X ⇒s Y) (f : P ⇒f Q) →
@@ -328,7 +297,6 @@ module _ {o m e os es} {𝒞 : Category o m e} where
 
 ------------------------------------------------------------------------------
 
--- FIXME: this is a special case of limits, defined in functor.agda
 record HasSetoidProducts {o m e} os es (𝒞 : Category o m e) : Set (o ⊔ suc m ⊔ suc e ⊔ suc os ⊔ suc es) where
   open Category 𝒞
   field
@@ -357,8 +325,7 @@ record HasSetoidProducts {o m e} os es (𝒞 : Category o m e) : Set (o ⊔ suc 
   Π-map : ∀ {A} {P Q : Fam A 𝒞} → P ⇒f Q → Π A P ⇒ Π A Q
   Π-map {A} {P} {Q} f = lambdaΠ (Π A P) Q (f ∘f evalΠf P)
 
-  Π-map-cong : ∀ {A} {P Q : Fam A 𝒞}
-               {f₁ f₂ : P ⇒f Q} → f₁ ≃f f₂ → Π-map f₁ ≈ Π-map f₂
+  Π-map-cong : ∀ {A} {P Q : Fam A 𝒞} {f₁ f₂ : P ⇒f Q} → f₁ ≃f f₂ → Π-map f₁ ≈ Π-map f₂
   Π-map-cong f₁≃f₂ = lambdaΠ-cong (∘f-cong f₁≃f₂ (≃f-isEquivalence .refl))
 
   Π-map-id : ∀ {A} {P : Fam A 𝒞} → Π-map (idf _) ≈ id (Π A P)
@@ -394,8 +361,7 @@ record HasSetoidProducts {o m e} os es (𝒞 : Category o m e) : Set (o ⊔ suc 
     ∎
     where open ≈-Reasoning isEquiv
 
-  Π-map-comp : ∀ {A} {P Q R : Fam A 𝒞} (f : Q ⇒f R) (g : P ⇒f Q) →
-               Π-map (f ∘f g) ≈ (Π-map f ∘ Π-map g)
+  Π-map-comp : ∀ {A} {P Q R : Fam A 𝒞} (f : Q ⇒f R) (g : P ⇒f Q) → Π-map (f ∘f g) ≈ (Π-map f ∘ Π-map g)
   Π-map-comp {A} {P} {Q} {R} f g =
     begin
       lambdaΠ (Π A P) R ((f ∘f g) ∘f evalΠf P)
@@ -427,11 +393,10 @@ record HasSetoidProducts {o m e} os es (𝒞 : Category o m e) : Set (o ⊔ suc 
 
 open import functor
 
--- A family is a functor from the setoid, viewed as a category.
 module _ {o m e os es} {𝒞 : Category o m e} where
 
   private
-    module 𝒞C = Category 𝒞
+    module 𝒞 = Category 𝒞
 
   open Functor
   open Fam
@@ -439,7 +404,7 @@ module _ {o m e os es} {𝒞 : Category o m e} where
   fam→functor : ∀ {A : Setoid os es} → Fam A 𝒞 → Functor (setoid→category A) 𝒞
   fam→functor F .fobj = F .fm
   fam→functor F .fmor ⟪ eq ⟫ = F .subst eq
-  fam→functor F .fmor-cong _ = 𝒞C.≈-refl
+  fam→functor F .fmor-cong _ = 𝒞.≈-refl
   fam→functor F .fmor-id = F .refl*
   fam→functor F .fmor-comp f g = F .trans* _ _
 
@@ -451,32 +416,27 @@ module _ {o m e os es} {𝒞 : Category o m e} where
 
   fam→functor-eta : ∀ {A : Setoid os es} (D : Functor (setoid→category A) 𝒞) →
                     NatIso D (fam→functor (functor→fam D))
-  fam→functor-eta D .NatIso.transform .NatTrans.transf x = 𝒞C.id _
-  fam→functor-eta D .NatIso.transform .NatTrans.natural ⟪ p ⟫ =
-    𝒞C.≈-trans 𝒞C.id-right (𝒞C.≈-sym 𝒞C.id-left)
-  fam→functor-eta D .NatIso.transf-iso x .Category.IsIso.inverse = 𝒞C.id _
-  fam→functor-eta D .NatIso.transf-iso x .Category.IsIso.f∘inverse≈id = 𝒞C.id-left
-  fam→functor-eta D .NatIso.transf-iso x .Category.IsIso.inverse∘f≈id = 𝒞C.id-left
+  fam→functor-eta D .NatIso.transform .NatTrans.transf x = 𝒞.id _
+  fam→functor-eta D .NatIso.transform .NatTrans.natural ⟪ p ⟫ = 𝒞.≈-trans 𝒞.id-right (𝒞.≈-sym 𝒞.id-left)
+  fam→functor-eta D .NatIso.transf-iso x .Category.IsIso.inverse = 𝒞.id _
+  fam→functor-eta D .NatIso.transf-iso x .Category.IsIso.f∘inverse≈id = 𝒞.id-left
+  fam→functor-eta D .NatIso.transf-iso x .Category.IsIso.inverse∘f≈id = 𝒞.id-left
 
--- If a category has all discrete limits, then it has all setoid
--- products (almost by definition).
 module _ {o m e} os es (𝒞 : Category o m e)
-         (hasDiscreteLimits : ∀ (A : Setoid os es) → HasLimits' (setoid→category A) 𝒞)
+         (hasDiscreteLimits : ∀ (A : Setoid os es) → HasLimits (setoid→category A) 𝒞)
   where
 
   private
     module 𝒞 = Category 𝒞
 
   open HasSetoidProducts
-  open HasLimits'
+  open HasLimits
   open Functor
   open NatTrans
   open ≃-NatTrans
   open Fam
 
   open IsEquivalence
-
-  -- FIXME: this is a bit messy
 
   hasSetoidProducts : HasSetoidProducts os es 𝒞
   hasSetoidProducts .Π A F = hasDiscreteLimits A .Π (fam→functor F)

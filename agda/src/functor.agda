@@ -76,10 +76,7 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
 
 module _ {o₁ m₁ e₁ o₂ m₂ e₂} where
 
-  constF : ∀ (𝒞 : Category o₁ m₁ e₁)
-             {𝒟 : Category o₂ m₂ e₂}
-             (x  : 𝒟 .Category.obj) →
-             Functor 𝒞 𝒟
+  constF : ∀ (𝒞 : Category o₁ m₁ e₁) {𝒟 : Category o₂ m₂ e₂} (x  : 𝒟 .Category.obj) → Functor 𝒞 𝒟
   constF 𝒞 {𝒟} x .Functor.fobj _ = x
   constF 𝒞 {𝒟} x .Functor.fmor _ = 𝒟 .Category.id x
   constF 𝒞 {𝒟} x .Functor.fmor-cong _ = 𝒟 .Category.isEquiv .refl
@@ -101,14 +98,13 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} where
     opF F .fmor-id = F .fmor-id
     opF F .fmor-comp f g = F .fmor-comp g f
 
-    opF' : Functor 𝒞 𝒟.opposite → Functor 𝒞.opposite 𝒟
-    opF' F .fobj = F .fobj
-    opF' F .fmor = F .fmor
-    opF' F .fmor-cong = F .fmor-cong
-    opF' F .fmor-id = F .fmor-id
-    opF' F .fmor-comp f g = F .fmor-comp g f
+    op-swap : Functor 𝒞 𝒟.opposite → Functor 𝒞.opposite 𝒟
+    op-swap F .fobj = F .fobj
+    op-swap F .fmor = F .fmor
+    op-swap F .fmor-cong = F .fmor-cong
+    op-swap F .fmor-id = F .fmor-id
+    op-swap F .fmor-comp f g = F .fmor-comp g f
 
--- Functors form a category
 module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 : Category o₂ m₂ e₂} where
 
   private
@@ -206,7 +202,6 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
   constFmor f .transf _ = f
   constFmor f .natural _ = 𝒟.id-swap
 
--- Category of functors
 [_⇒_] : ∀ {o₁ m₁ e₁ o₂ m₂ e₂} →
          Category o₁ m₁ e₁ →
          Category o₂ m₂ e₂ →
@@ -249,18 +244,14 @@ module _ {o₁ m₁ e₁}
                                (F .Functor.fmor (prod-m f g) 𝒞.∘ strengthᵣ) 𝒞.≈
                                (strengthᵣ 𝒞.∘ prod-m f (F .Functor.fmor g))
       strengthᵣ-p₂ : ∀ {x y} → (F .Functor.fmor p₂ 𝒞.∘ strengthᵣ {x} {y}) 𝒞.≈ p₂
-      -- Associativity coherence: strengthᵣ commutes with the diagonal pair p₁ (id _),
-      -- the comultiplication of the prod x - comonad.
       strengthᵣ-assoc : ∀ {x y} →
         (strengthᵣ {x} {prod x y} 𝒞.∘ pair p₁ (strengthᵣ {x} {y}))
         𝒞.≈ (F .Functor.fmor (pair p₁ (𝒞.id _)) 𝒞.∘ strengthᵣ {x} {y})
     open Functor F public
 
-    -- strengthₗ (left strength) derived by swapping inputs/outputs around strengthᵣ.
     strengthₗ : ∀ {x y} → prod (F .fobj x) y ⇒ F .fobj (prod x y)
     strengthₗ = F .Functor.fmor (pair p₂ p₁) 𝒞.∘ strengthᵣ 𝒞.∘ pair p₂ p₁
 
-  -- Strong endofunctor with a unit.
   record StrongPointedFunctor (P : HasProducts 𝒞) : Set (o₁ ⊔ m₁ ⊔ e₁) where
     field
       strongFunctor : StrongFunctor P
@@ -297,16 +288,12 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂ o₃ m₃ e₃}
   (F ∘F G) .fmor f = F .fmor (G .fmor f)
   (F ∘F G) .fmor-cong f₁≈f₂ = F .fmor-cong (G .fmor-cong f₁≈f₂)
   (F ∘F G) .fmor-id = ℰ.isEquiv .trans (F .fmor-cong (G .fmor-id)) (F .fmor-id)
-  (F ∘F G) .fmor-comp f g =
-    ℰ.isEquiv .trans (F .fmor-cong (G .fmor-comp _ _)) (F .fmor-comp _ _)
+  (F ∘F G) .fmor-comp f g = ℰ.isEquiv .trans (F .fmor-cong (G .fmor-comp _ _)) (F .fmor-comp _ _)
 
-  -- FIXME: this is an isomorphism
-  constF-F : ∀ (F : Functor 𝒟 ℰ) x →
-             NatTrans (constF 𝒞 (F .fobj x)) (F ∘F constF 𝒞 x)
+  constF-F : ∀ (F : Functor 𝒟 ℰ) x → NatTrans (constF 𝒞 (F .fobj x)) (F ∘F constF 𝒞 x)
   constF-F F x .transf _ = ℰ.id _
   constF-F F x .natural f = ℰ.∘-cong (F .fmor-id) ℰ.≈-refl
 
--- FIXME: associativity and unit for functor composition
 module _ {o₁ m₁ e₁ o₂ m₂ e₂ o₃ m₃ e₃ o₄ m₄ e₄}
          {𝒞 : Category o₁ m₁ e₁}
          {𝒟 : Category o₂ m₂ e₂}
@@ -320,20 +307,15 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂ o₃ m₃ e₃ o₄ m₄ e₄}
   private
     module ℱ = Category ℱ
 
-  F-assoc : ∀ {F : Functor ℰ ℱ} {G : Functor 𝒟 ℰ} {H : Functor 𝒞 𝒟} →
-            NatTrans ((F ∘F G) ∘F H) (F ∘F (G ∘F H))
+  F-assoc : ∀ {F : Functor ℰ ℱ} {G : Functor 𝒟 ℰ} {H : Functor 𝒞 𝒟} → NatTrans ((F ∘F G) ∘F H) (F ∘F (G ∘F H))
   F-assoc .transf x = ℱ.id _
-  F-assoc .natural f = ℱ.id-swap'
+  F-assoc .natural f = ℱ.id-swap-sym
 
   F-assoc⁻¹ : ∀ {F : Functor ℰ ℱ} {G : Functor 𝒟 ℰ} {H : Functor 𝒞 𝒟} →
               NatTrans (F ∘F (G ∘F H)) ((F ∘F G) ∘F H)
   F-assoc⁻¹ .transf x = ℱ.id _
-  F-assoc⁻¹ .natural f = ℱ.id-swap'
+  F-assoc⁻¹ .natural f = ℱ.id-swap-sym
 
-
-  -- and back again... and it is natural, and some coherence bits
-
--- Unitors
 module _ {o₁ m₁ e₁ o₂ m₂ e₂}
          {𝒞 : Category o₁ m₁ e₁}
          {𝒟 : Category o₂ m₂ e₂}
@@ -347,11 +329,11 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂}
 
   right-unit⁻¹ : ∀ (F : Functor 𝒞 𝒟) → NatTrans F (F ∘F Id)
   right-unit⁻¹ F .transf x = 𝒟.id _
-  right-unit⁻¹ F .natural f = 𝒟.id-swap'
+  right-unit⁻¹ F .natural f = 𝒟.id-swap-sym
 
   right-unit : ∀ (F : Functor 𝒞 𝒟) → NatTrans (F ∘F Id) F
   right-unit F .transf x = 𝒟.id _
-  right-unit F .natural f = 𝒟.id-swap'
+  right-unit F .natural f = 𝒟.id-swap-sym
 
   right-unit-iso : ∀ (F : Functor 𝒞 𝒟) → NatIso (F ∘F Id) F
   right-unit-iso F .NatIso.transform = right-unit F
@@ -361,13 +343,12 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂}
 
   left-unit⁻¹ : ∀ (F : Functor 𝒞 𝒟) → NatTrans F (Id ∘F F)
   left-unit⁻¹ F .transf x = 𝒟.id _
-  left-unit⁻¹ F .natural f = 𝒟.id-swap'
+  left-unit⁻¹ F .natural f = 𝒟.id-swap-sym
 
   left-unit : ∀ (F : Functor 𝒞 𝒟) → NatTrans (Id ∘F F) F
   left-unit F .transf x = 𝒟.id _
-  left-unit F .natural f = 𝒟.id-swap'
+  left-unit F .natural f = 𝒟.id-swap-sym
 
--- Horizontal composition of natural transformations
 module _ {o₁ m₁ e₁ o₂ m₂ e₂ o₃ m₃ e₃}
          {𝒞 : Category o₁ m₁ e₁}
          {𝒟 : Category o₂ m₂ e₂}
@@ -424,8 +405,7 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂ o₃ m₃ e₃}
     module 𝒟 = Category 𝒟
     module ℰ = Category ℰ
 
-  H-id : ∀ {F : Functor 𝒟 ℰ} {G : Functor 𝒞 𝒟} →
-         ≃-NatTrans (id F ∘H id G) (id (F ∘F G))
+  H-id : ∀ {F : Functor 𝒟 ℰ} {G : Functor 𝒞 𝒟} → ≃-NatTrans (id F ∘H id G) (id (F ∘F G))
   H-id {F} {G} .transf-eq x = begin
       ℰ.id _ ℰ.∘ F .fmor (𝒟.id _) ≈⟨ ℰ.id-left ⟩
       F .fmor (𝒟.id _)             ≈⟨ F .fmor-id ⟩
@@ -458,10 +438,7 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂ o₃ m₃ e₃}
 
 open ≃-NatTrans
 
-const : ∀ {o₁ m₁ e₁ o₂ m₂ e₂} →
-          {𝒞 : Category o₁ m₁ e₁} →
-          {𝒟 : Category o₂ m₂ e₂} →
-          Functor 𝒟 [ 𝒞 ⇒ 𝒟 ]
+const : ∀ {o₁ m₁ e₁ o₂ m₂ e₂} → {𝒞 : Category o₁ m₁ e₁} → {𝒟 : Category o₂ m₂ e₂} → Functor 𝒟 [ 𝒞 ⇒ 𝒟 ]
 const .Functor.fobj x = constF _ x
 const .Functor.fmor f = constFmor f
 const .Functor.fmor-cong eq .transf-eq x = eq
@@ -493,7 +470,6 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒮 : Category o₁ m₁ e₁} {𝒞 
       isColimit : IsColimit D apex cocone
     open IsColimit isColimit public
 
-  -- Transport a colimit along an equivalent cocone.
   IsColimit-cong : ∀ {D : Functor 𝒮 𝒞} {apex} {cocone₁ cocone₂ : NatTrans D (constF 𝒮 apex)} →
                    ≃-NatTrans cocone₁ cocone₂ → IsColimit D apex cocone₁ → IsColimit D apex cocone₂
   IsColimit-cong eq isColim .IsColimit.colambda = isColim .IsColimit.colambda
@@ -506,7 +482,6 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒮 : Category o₁ m₁ e₁} {𝒞 
                  (∘NT-cong (≃-isEquivalence .refl) (≃-isEquivalence .sym eq)))
               (isColim .IsColimit.colambda-ext x f)
 
-  -- Mediating morphisms out of a colimit are unique: morphisms agreeing on the cocone agree.
   colambda-unique : ∀ {D : Functor 𝒮 𝒞} {apex} {cocone : NatTrans D (constF 𝒮 apex)} →
                     IsColimit D apex cocone →
                     ∀ {x} {f g : apex 𝒞.⇒ x} →
@@ -552,13 +527,11 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒮 : Category o₁ m₁ e₁} {𝒞 
       isLimit : IsLimit D apex cone
     open IsLimit isLimit public
 
--- Has all colimits of shape 𝒮
 HasColimits : ∀ {o₁ m₁ e₁ o₂ m₂ e₂} (𝒮 : Category o₁ m₁ e₁) (𝒞 : Category o₂ m₂ e₂) → Set (o₁ ⊔ m₁ ⊔ e₁ ⊔ o₂ ⊔ m₂ ⊔ e₂)
 HasColimits 𝒮 𝒞 = (D : Functor 𝒮 𝒞) → Colimit D
 
--- Has all limits of shape 𝒮
-HasLimits : ∀ {o₁ m₁ e₁ o₂ m₂ e₂} (𝒮 : Category o₁ m₁ e₁) (𝒞 : Category o₂ m₂ e₂) → Set (o₁ ⊔ m₁ ⊔ e₁ ⊔ o₂ ⊔ m₂ ⊔ e₂)
-HasLimits 𝒮 𝒞 = (D : Functor 𝒮 𝒞) → Limit D
+HasLimitCones : ∀ {o₁ m₁ e₁ o₂ m₂ e₂} (𝒮 : Category o₁ m₁ e₁) (𝒞 : Category o₂ m₂ e₂) → Set (o₁ ⊔ m₁ ⊔ e₁ ⊔ o₂ ⊔ m₂ ⊔ e₂)
+HasLimitCones 𝒮 𝒞 = (D : Functor 𝒮 𝒞) → Limit D
 
 ------------------------------------------------------------------------------
 -- If a category has all limits of shape 𝒮, then these can be
@@ -567,7 +540,7 @@ HasLimits 𝒮 𝒞 = (D : Functor 𝒮 𝒞) → Limit D
 module LimitFunctor {o₁ m₁ e₁ o₂ m₂ e₂}
                     {𝒮 : Category o₁ m₁ e₁}
                     {𝒞 : Category o₂ m₂ e₂}
-                    (limits : HasLimits 𝒮 𝒞)
+                    (limits : HasLimitCones 𝒮 𝒞)
                     where
 
   private
@@ -617,8 +590,6 @@ module LimitFunctor {o₁ m₁ e₁ o₂ m₂ e₂}
           module EL = Limit (limits E)
           module FL = Limit (limits F)
 
-  -- This functor forms an adjunction with const
-
   open NatTrans
 
   unitΠ : NatTrans Id (Π ∘F const)
@@ -632,7 +603,7 @@ module LimitFunctor {o₁ m₁ e₁ o₂ m₂ e₂}
       Ly.lambda _ (constFmor f ∘ (Lx.cone ∘ constFmor (Lx.lambda _ (id _))))
     ≈⟨ Ly.lambda-cong (∘NT-cong (≃-isEquivalence .refl) (Lx.lambda-eval (id _))) ⟩
       Ly.lambda _ (constFmor f ∘ id _)
-    ≈⟨ Ly.lambda-cong 𝒮𝒞.id-swap' ⟩
+    ≈⟨ Ly.lambda-cong 𝒮𝒞.id-swap-sym ⟩
       Ly.lambda _ (id _ ∘ constFmor f)
     ≈˘⟨ Ly.lambda-natural (id _) f ⟩
       Ly.lambda _ (id _) 𝒞.∘ f
@@ -644,17 +615,9 @@ module LimitFunctor {o₁ m₁ e₁ o₂ m₂ e₂}
 
   counitΠ : NatTrans (const ∘F Π) Id
   counitΠ .transf D = limits D .cone
-  counitΠ .natural {D} {E} α .transf-eq s =
-    𝒞.≈-sym (limits E .lambda-eval (α ∘ limits D .cone) .transf-eq s)
-{-
-  triangle1 : ≃-NatTrans
-                (left-unit _ ∘ ((counitΠ ∘H id const) ∘ (F-assoc⁻¹ ∘ ((id const ∘H unitΠ) ∘ right-unit⁻¹ _))))
-                (id const)
-  triangle1 .transf-eq x .transf-eq s = {!!}
--}
---   triangle2 : ≃-NatTrans
+  counitΠ .natural {D} {E} α .transf-eq s = 𝒞.≈-sym (limits E .lambda-eval (α ∘ limits D .cone) .transf-eq s)
 
-record HasLimits' {o₁ m₁ e₁ o₂ m₂ e₂} (𝒮 : Category o₁ m₁ e₁) (𝒞 : Category o₂ m₂ e₂)
+record HasLimits {o₁ m₁ e₁ o₂ m₂ e₂} (𝒮 : Category o₁ m₁ e₁) (𝒞 : Category o₂ m₂ e₂)
              : Set (o₁ ⊔ e₁ ⊔ e₂ ⊔ m₁ ⊔ m₂ ⊔ o₂) where
   private
     module 𝒞 = Category 𝒞
@@ -667,9 +630,6 @@ record HasLimits' {o₁ m₁ e₁ o₂ m₂ e₂} (𝒮 : Category o₁ m₁ e�
                   ≃-NatTrans α β → lambdaΠ x F α 𝒞.≈ lambdaΠ x F β
     lambda-eval : ∀ {x} {F} α → ≃-NatTrans (evalΠ F ∘ constFmor (lambdaΠ x F α)) α
     lambda-ext  : ∀ {x} {F} f → lambdaΠ x F (evalΠ F ∘ constFmor f) 𝒞.≈ f
-
-  -- If 𝒞 has all limits of shape 𝒮, then there is a functor
-  --    Π : Functor [ 𝒮 ⇒ 𝒞 ] 𝒞
 
   Π-map : ∀ {P Q : Functor 𝒮 𝒞} → NatTrans P Q → Π P 𝒞.⇒ Π Q
   Π-map {P} {Q} f = lambdaΠ (Π P) Q (f ∘ evalΠ P)
@@ -692,10 +652,8 @@ record HasLimits' {o₁ m₁ e₁ o₂ m₂ e₂} (𝒮 : Category o₁ m₁ e�
     ∎
     where open ≈-Reasoning 𝒞.isEquiv
 
-  Π-map-cong : ∀ {P Q : Functor 𝒮 𝒞}
-                 {α₁ α₂ : NatTrans P Q} → ≃-NatTrans α₁ α₂ → Π-map α₁ 𝒞.≈ Π-map α₂
-  Π-map-cong {P} α₁≃α₂ =
-    lambda-cong (∘NT-cong α₁≃α₂ (≃-isEquivalence .refl {evalΠ P}))
+  Π-map-cong : ∀ {P Q : Functor 𝒮 𝒞} {α₁ α₂ : NatTrans P Q} → ≃-NatTrans α₁ α₂ → Π-map α₁ 𝒞.≈ Π-map α₂
+  Π-map-cong {P} α₁≃α₂ = lambda-cong (∘NT-cong α₁≃α₂ (≃-isEquivalence .refl {evalΠ P}))
 
   Π-map-id : ∀ {P : Functor 𝒮 𝒞} → Π-map (id P) 𝒞.≈ 𝒞.id (Π P)
   Π-map-id {P} =
@@ -728,25 +686,25 @@ record HasLimits' {o₁ m₁ e₁ o₂ m₂ e₂} (𝒮 : Category o₁ m₁ e�
     ∎
     where open ≈-Reasoning 𝒞.isEquiv
 
-limits→limits' : ∀ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒮 : Category o₁ m₁ e₁} {𝒞 : Category o₂ m₂ e₂} →
-                   HasLimits 𝒮 𝒞 →
-                   HasLimits' 𝒮 𝒞
-limits→limits' hasLimits .HasLimits'.Π D = hasLimits D .Limit.apex
-limits→limits' hasLimits .HasLimits'.lambdaΠ x D α = hasLimits D .Limit.isLimit .IsLimit.lambda x α
-limits→limits' hasLimits .HasLimits'.evalΠ D = hasLimits D .Limit.cone
-limits→limits' hasLimits .HasLimits'.lambda-cong {x} {D} = hasLimits D .Limit.isLimit .IsLimit.lambda-cong
-limits→limits' hasLimits .HasLimits'.lambda-eval {x} {D} = hasLimits D .Limit.isLimit .IsLimit.lambda-eval
-limits→limits' hasLimits .HasLimits'.lambda-ext {x} {D} = hasLimits D .Limit.isLimit .IsLimit.lambda-ext
-
-limits'→limits : ∀ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒮 : Category o₁ m₁ e₁} {𝒞 : Category o₂ m₂ e₂} →
-                   HasLimits' 𝒮 𝒞 →
+cones→limits : ∀ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒮 : Category o₁ m₁ e₁} {𝒞 : Category o₂ m₂ e₂} →
+                   HasLimitCones 𝒮 𝒞 →
                    HasLimits 𝒮 𝒞
-limits'→limits hasLimits' D .Limit.apex = hasLimits' .HasLimits'.Π D
-limits'→limits hasLimits' D .Limit.cone = hasLimits' .HasLimits'.evalΠ D
-limits'→limits hasLimits' D .Limit.isLimit .IsLimit.lambda x = hasLimits' .HasLimits'.lambdaΠ x D
-limits'→limits hasLimits' D .Limit.isLimit .IsLimit.lambda-cong = hasLimits' .HasLimits'.lambda-cong
-limits'→limits hasLimits' D .Limit.isLimit .IsLimit.lambda-eval = hasLimits' .HasLimits'.lambda-eval
-limits'→limits hasLimits' D .Limit.isLimit .IsLimit.lambda-ext f = hasLimits' .HasLimits'.lambda-ext f
+cones→limits hasLimits .HasLimits.Π D = hasLimits D .Limit.apex
+cones→limits hasLimits .HasLimits.lambdaΠ x D α = hasLimits D .Limit.isLimit .IsLimit.lambda x α
+cones→limits hasLimits .HasLimits.evalΠ D = hasLimits D .Limit.cone
+cones→limits hasLimits .HasLimits.lambda-cong {x} {D} = hasLimits D .Limit.isLimit .IsLimit.lambda-cong
+cones→limits hasLimits .HasLimits.lambda-eval {x} {D} = hasLimits D .Limit.isLimit .IsLimit.lambda-eval
+cones→limits hasLimits .HasLimits.lambda-ext {x} {D} = hasLimits D .Limit.isLimit .IsLimit.lambda-ext
+
+limits→cones : ∀ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒮 : Category o₁ m₁ e₁} {𝒞 : Category o₂ m₂ e₂} →
+                   HasLimits 𝒮 𝒞 →
+                   HasLimitCones 𝒮 𝒞
+limits→cones hasLimits D .Limit.apex = hasLimits .HasLimits.Π D
+limits→cones hasLimits D .Limit.cone = hasLimits .HasLimits.evalΠ D
+limits→cones hasLimits D .Limit.isLimit .IsLimit.lambda x = hasLimits .HasLimits.lambdaΠ x D
+limits→cones hasLimits D .Limit.isLimit .IsLimit.lambda-cong = hasLimits .HasLimits.lambda-cong
+limits→cones hasLimits D .Limit.isLimit .IsLimit.lambda-eval = hasLimits .HasLimits.lambda-eval
+limits→cones hasLimits D .Limit.isLimit .IsLimit.lambda-ext f = hasLimits .HasLimits.lambda-ext f
 
 ------------------------------------------------------------------------------
 -- Colimits are limits in the opposite category
@@ -763,11 +721,11 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂}
     module 𝒮 = Category 𝒮
     module 𝒞 = Category 𝒞
 
-    switch : ∀ (D : Functor 𝒮 𝒞.opposite) {x} → NatTrans (opF' D) (constF 𝒮.opposite x) → NatTrans (constF 𝒮 x) D
+    switch : ∀ (D : Functor 𝒮 𝒞.opposite) {x} → NatTrans (op-swap D) (constF 𝒮.opposite x) → NatTrans (constF 𝒮 x) D
     switch D α .transf = α .transf
     switch D α .natural f = 𝒞.≈-sym (α .natural f)
 
-    switch⁻¹ : ∀ (D : Functor 𝒮 𝒞.opposite) {x} → NatTrans (constF 𝒮 x) D → NatTrans (opF' D) (constF 𝒮.opposite x)
+    switch⁻¹ : ∀ (D : Functor 𝒮 𝒞.opposite) {x} → NatTrans (constF 𝒮 x) D → NatTrans (op-swap D) (constF 𝒮.opposite x)
     switch⁻¹ D α .transf = α .transf
     switch⁻¹ D α .natural f = 𝒞.≈-sym (α .natural f)
 
@@ -780,11 +738,10 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂}
     switch⁻¹-switch : ∀ D {x α} → ≃-NatTrans (switch⁻¹ D {x} (switch D α)) α
     switch⁻¹-switch D .transf-eq s = 𝒞.≈-refl
 
-  op-colimit : (D : Functor 𝒮 𝒞.opposite) → Colimit (opF' D) → Limit D
+  op-colimit : (D : Functor 𝒮 𝒞.opposite) → Colimit (op-swap D) → Limit D
   op-colimit D colimitOpD .Limit.apex = colimitOpD .Colimit.apex
   op-colimit D colimitOpD .Limit.cone = switch D (colimitOpD .Colimit.cocone)
-  op-colimit D colimitOpD .Limit.isLimit .IsLimit.lambda x α =
-    colimitOpD .Colimit.colambda x (switch⁻¹ D α)
+  op-colimit D colimitOpD .Limit.isLimit .IsLimit.lambda x α = colimitOpD .Colimit.colambda x (switch⁻¹ D α)
   op-colimit D colimitOpD .Limit.isLimit .IsLimit.lambda-cong α≃β =
     colimitOpD .Colimit.colambda-cong (switch⁻¹-cong D α≃β)
   op-colimit D colimitOpD .Limit.isLimit .IsLimit.lambda-eval {x} α .transf-eq s =
@@ -801,11 +758,11 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂}
     where open ≈-Reasoning 𝒞.isEquiv
 
   private
-    coswitch : ∀ (D : Functor 𝒮 𝒞.opposite) {x} → NatTrans (constF 𝒮.opposite x) (opF' D) → NatTrans D (constF 𝒮 x)
+    coswitch : ∀ (D : Functor 𝒮 𝒞.opposite) {x} → NatTrans (constF 𝒮.opposite x) (op-swap D) → NatTrans D (constF 𝒮 x)
     coswitch D α .transf = α .transf
     coswitch D α .natural f = 𝒞.≈-sym (α .natural f)
 
-    coswitch⁻¹ : ∀ (D : Functor 𝒮 𝒞.opposite) {x} → NatTrans D (constF 𝒮 x) → NatTrans (constF 𝒮.opposite x) (opF' D)
+    coswitch⁻¹ : ∀ (D : Functor 𝒮 𝒞.opposite) {x} → NatTrans D (constF 𝒮 x) → NatTrans (constF 𝒮.opposite x) (op-swap D)
     coswitch⁻¹ D α .transf = α .transf
     coswitch⁻¹ D α .natural f = 𝒞.≈-sym (α .natural f)
 
@@ -818,11 +775,10 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂}
     coswitch⁻¹-coswitch : ∀ D {x α} → ≃-NatTrans (coswitch⁻¹ D {x} (coswitch D α)) α
     coswitch⁻¹-coswitch D .transf-eq s = 𝒞.≈-refl
 
-  op-limit : (D : Functor 𝒮 𝒞.opposite) → Limit (opF' D) → Colimit D
+  op-limit : (D : Functor 𝒮 𝒞.opposite) → Limit (op-swap D) → Colimit D
   op-limit D limitOpD .Colimit.apex = limitOpD .Limit.apex
   op-limit D limitOpD .Colimit.cocone = coswitch D (limitOpD .Limit.cone)
-  op-limit D limitOpD .Colimit.isColimit .IsColimit.colambda x α =
-    limitOpD .Limit.lambda x (coswitch⁻¹ D α)
+  op-limit D limitOpD .Colimit.isColimit .IsColimit.colambda x α = limitOpD .Limit.lambda x (coswitch⁻¹ D α)
   op-limit D limitOpD .Colimit.isColimit .IsColimit.colambda-cong α≃β =
     limitOpD .Limit.lambda-cong (coswitch⁻¹-cong D α≃β)
   op-limit D limitOpD .Colimit.isColimit .IsColimit.colambda-coeval x α .transf-eq s =
@@ -837,7 +793,6 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂}
       f
     ∎
     where open ≈-Reasoning 𝒞.isEquiv
-
 
 ------------------------------------------------------------------------------
 -- Definition of limit preservation
