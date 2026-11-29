@@ -17,7 +17,6 @@ import fam
 import indexed-coproducts
 import fam-mu-types.carrier
 import fam-mu-types
-import fam-stable-indexed
 import indexed-family
 
 open import functor using (Functor)
@@ -265,7 +264,7 @@ module Interpretation
     open prop-setoid._≃m_
     private module 𝒞C = Category 𝒞
 
-    𝒞istable = fam-stable-indexed.fam-stable-indexed {os = 0ℓ} 𝒞
+    𝒞istable = fam.StableCoproducts.bigCoproducts-stable {os = 0ℓ} 𝒞
 
     private M = Monad.funct (IdentityMonad Fam⟨𝒞⟩.cat)
 
