@@ -1,17 +1,15 @@
 {-# OPTIONS --postfix-projections --prop --safe #-}
 
 open import Level using (0ℓ; suc)
-open import Data.Nat using (ℕ)
-open import Data.Product using (_,_; _×_)
-open import prop using (_,_; proj₁; proj₂; LiftS; liftS; tt; _⇔_; sym-⇔; trans-⇔)
+open import Data.Product using (_,_)
+open import prop using (_,_; tt; proj₁; proj₂)
 open import prop-setoid
   using (Setoid; idS; _∘S_; ∘S-cong; IsEquivalence; ⊗-setoid; project₁; project₂; 𝟙)
   renaming (_⇒_ to _⇒s_; _≃m_ to _≈s_; ≃m-isEquivalence to ≈s-isEquivalence; id-left to idS-left; id-right to idS-right; assoc to assocS; pair to pairS; pair-cong to pairS-cong)
-open import categories using (Category; HasProducts; HasCoproducts; HasTerminal; IsTerminal)
+open import categories using (Category; HasProducts; HasTerminal; IsTerminal)
 open import commutative-monoid using (CommutativeMonoid; 𝟙cm) renaming (_⊗_ to _×CM_)
 open import commutative-semiring using (CommutativeSemiring)
-open import functor using (Functor; NatTrans; ≃-NatTrans; HasLimits)
-
+open import functor using (Functor; NatTrans; ≃-NatTrans; HasLimitCones)
 
 module semimodule {A : Setoid 0ℓ 0ℓ} (S : CommutativeSemiring A) where
 
@@ -90,7 +88,7 @@ cat .Category.id-right .*≈* = idS-right
 cat .Category.assoc f g h .*≈* = assocS (f .*→*) (g .*→*) (h .*→*)
 
 ------------------------------------------------------------------------------
-open import cmon-enriched using (CMonEnriched; Biproduct; biproduct-iso; biproducts→coproducts)
+open import cmon-enriched using (CMonEnriched; Biproduct)
 
 ε-map : ∀ M N → M ⇒ N
 ε-map M N .*→* ._⇒s_.func x = N .ε
@@ -105,8 +103,7 @@ open import cmon-enriched using (CMonEnriched; Biproduct; biproduct-iso; biprodu
                                               (_⇒s_.func-resp-≈ (g .*→*) x₁≈x₂)
 +-map M N f g .preserve-ze = trans N (+-cong N (f .preserve-ze) (g .preserve-ze)) (+-lunit N)
 +-map M N f g .preserve-+ = N .trans (N .+-cong (f .preserve-+) (g .preserve-+)) (+-interchange N)
-+-map M N f g .preserve-· = trans N (+-cong N (f .preserve-·) (g .preserve-·))
-                             (sym N (+-distribˡ N))
++-map M N f g .preserve-· = trans N (+-cong N (f .preserve-·) (g .preserve-·)) (sym N (+-distribˡ N))
 
 cmon-enriched : CMonEnriched cat
 cmon-enriched .CMonEnriched.homCM M N .CommutativeMonoid.ε = ε-map M N
@@ -178,45 +175,6 @@ products .HasProducts.pair-ext f .*≈* ._≈s_.func-eq = _⇒s_.func-resp-≈ (
 𝟘 .zero-distribʳ = tt
 𝟘 .zero-distribˡ = tt
 
--- Unit and associativity isomorphisms for the biproduct, constructed concretely on the pair
--- representation.
-module _ where
-  open Category cat using (Iso)
-  open _⇒_
-  open _≈m_
-  import Level
-  import Agda.Builtin.Unit
-  open import prop-setoid using () renaming (_≃m_ to _≈s_)
-
-  ⊕-lunit-iso : ∀ {N} → Iso (𝟘 ⊕ N) N
-  ⊕-lunit-iso {N} .Iso.fwd .*→* ._⇒s_.func (_ , n) = n
-  ⊕-lunit-iso {N} .Iso.fwd .*→* ._⇒s_.func-resp-≈ (_ , e) = e
-  ⊕-lunit-iso {N} .Iso.fwd .preserve-ze = refl N
-  ⊕-lunit-iso {N} .Iso.fwd .preserve-+ = refl N
-  ⊕-lunit-iso {N} .Iso.fwd .preserve-· = refl N
-  ⊕-lunit-iso {N} .Iso.bwd .*→* ._⇒s_.func n = Level.lift Agda.Builtin.Unit.tt , n
-  ⊕-lunit-iso {N} .Iso.bwd .*→* ._⇒s_.func-resp-≈ e = tt , e
-  ⊕-lunit-iso {N} .Iso.bwd .preserve-ze = tt , refl N
-  ⊕-lunit-iso {N} .Iso.bwd .preserve-+ = tt , refl N
-  ⊕-lunit-iso {N} .Iso.bwd .preserve-· = tt , refl N
-  ⊕-lunit-iso {N} .Iso.fwd∘bwd≈id .*≈* ._≈s_.func-eq e = e
-  ⊕-lunit-iso {N} .Iso.bwd∘fwd≈id .*≈* ._≈s_.func-eq (_ , e) = tt , e
-
-  ⊕-assoc-iso : ∀ {M N P} → Iso ((M ⊕ N) ⊕ P) (M ⊕ (N ⊕ P))
-  ⊕-assoc-iso {M} {N} {P} .Iso.fwd .*→* ._⇒s_.func ((m , n) , p) = m , (n , p)
-  ⊕-assoc-iso {M} {N} {P} .Iso.fwd .*→* ._⇒s_.func-resp-≈ ((em , en) , ep) = em , (en , ep)
-  ⊕-assoc-iso {M} {N} {P} .Iso.fwd .preserve-ze = refl M , (refl N , refl P)
-  ⊕-assoc-iso {M} {N} {P} .Iso.fwd .preserve-+ = refl M , (refl N , refl P)
-  ⊕-assoc-iso {M} {N} {P} .Iso.fwd .preserve-· = refl M , (refl N , refl P)
-  ⊕-assoc-iso {M} {N} {P} .Iso.bwd .*→* ._⇒s_.func (m , (n , p)) = (m , n) , p
-  ⊕-assoc-iso {M} {N} {P} .Iso.bwd .*→* ._⇒s_.func-resp-≈ (em , (en , ep)) = (em , en) , ep
-  ⊕-assoc-iso {M} {N} {P} .Iso.bwd .preserve-ze = (refl M , refl N) , refl P
-  ⊕-assoc-iso {M} {N} {P} .Iso.bwd .preserve-+ = (refl M , refl N) , refl P
-  ⊕-assoc-iso {M} {N} {P} .Iso.bwd .preserve-· = (refl M , refl N) , refl P
-  ⊕-assoc-iso {M} {N} {P} .Iso.fwd∘bwd≈id .*≈* ._≈s_.func-eq (em , (en , ep)) = em , (en , ep)
-  ⊕-assoc-iso {M} {N} {P} .Iso.bwd∘fwd≈id .*≈* ._≈s_.func-eq ((em , en) , ep) = (em , en) , ep
-
-
 terminal : HasTerminal cat
 terminal .HasTerminal.witness = 𝟘
 terminal .HasTerminal.is-terminal .IsTerminal.to-terminal {M} = ε-map M 𝟘
@@ -239,7 +197,6 @@ biproduct M N .Biproduct.id-+ .*≈* ._≈s_.func-eq (x₁≈x₂ , y₁≈y₂)
   M .trans (M .+-comm) (M .trans (M .+-lunit) x₁≈x₂) , N .trans (N .+-lunit) y₁≈y₂
 
 ------------------------------------------------------------------------------
--- Tensor products
 
 𝕀 : Semimodule
 𝕀 .setoid = A
@@ -253,56 +210,65 @@ biproduct M N .Biproduct.id-+ .*≈* ._≈s_.func-eq (x₁≈x₂ , y₁≈y₂)
 𝕀 .zero-distribʳ = S.ε-annihilₗ
 𝕀 .zero-distribˡ = S.ε-annihilᵣ
 
-data ⊗-elt (M N : Semimodule) : Set (0ℓ) where
-  el    : M .Carrier → N .Carrier -> ⊗-elt M N
-  _`+`_ : ⊗-elt M N → ⊗-elt M N → ⊗-elt M N
-  _`·`_ : S.Carrier → ⊗-elt M N → ⊗-elt M N
-  `ε    : ⊗-elt M N
+------------------------------------------------------------------------------
+module _ (𝒮 : Category 0ℓ 0ℓ 0ℓ) where
+  private
+    module 𝒮 = Category 𝒮
 
-data ⊗-eq {M N} : ⊗-elt M N → ⊗-elt M N → Set (0ℓ) where
-  ⊗-eq-refl    : ∀ {x} → ⊗-eq x x
-  ⊗-eq-sym     : ∀ {x y} → ⊗-eq x y → ⊗-eq y x
-  ⊗-eq-trans   : ∀ {x y z} → ⊗-eq x y → ⊗-eq y z → ⊗-eq x z
-  ⊗-eq-+-cong  : ∀ {x₁ x₂ y₁ y₂} → ⊗-eq x₁ x₂ → ⊗-eq y₁ y₂ → ⊗-eq (x₁ `+` y₁) (x₂ `+` y₂)
-  ⊗-eq-+-lunit : ∀ {x} → ⊗-eq (`ε `+` x) x
-  ⊗-eq-+-assoc : ∀ {x y z} → ⊗-eq ((x `+` y) `+` z) (x `+` (y `+` z))
-  ⊗-eq-+-comm  : ∀ {x y} → ⊗-eq (x `+` y) (y `+` x)
-  ⊗-eq-·-cong  : ∀ {s₁ s₂ x₁ x₂} → s₁ S.≈ s₂ → ⊗-eq x₁ x₂ → ⊗-eq (s₁ `·` x₁) (s₂ `·` x₂)
-  ⊗-eq-·-mul   : ∀ {s₁ s₂ x} → ⊗-eq ((s₁ S.· s₂) `·` x) (s₁ `·` (s₂ `·` x))
-  ⊗-eq-·-unit  : ∀ {x} → ⊗-eq (S.ι `·` x) x
-  ⊗-eq-+-distribʳ : ∀ {s₁ s₂ x} → ⊗-eq ((s₁ S.+ s₂) `·` x) ((s₁ `·` x) `+` (s₂ `·` x))
-  ⊗-eq-+-distribˡ : ∀ {s x₁ x₂} → ⊗-eq (s `·` (x₁ `+` x₂)) ((s `·` x₁) `+` (s `·` x₂))
-  ⊗-eq-zero-distribʳ : ∀ {x} → ⊗-eq (S.ε `·` x) `ε
-  ⊗-eq-zero-distribˡ : ∀ {s} → ⊗-eq (s `·` `ε) `ε
-  ⊗-eq-el-cong : ∀ {m₁ m₂ n₁ n₂} → M ._≈_ m₁ m₂ → N ._≈_ n₁ n₂ → ⊗-eq (el m₁ n₁) (el m₂ n₂)
-  ⊗-eq-el-+    : ∀ {m₁ m₂ n₁ n₂} → ⊗-eq (el m₁ n₁ `+` el m₂ n₂) (el (M ._+_ m₁ m₂) (N ._+_ n₁ n₂))
-  ⊗-eq-el-·    : ∀ {m n s}       → ⊗-eq (s `·` el m n) (el (M ._·_ s m) (N ._·_ s n))
+  open Functor
+  open NatTrans
+  open ≃-NatTrans
 
-_⊗_ : Semimodule → Semimodule → Semimodule
-(M ⊗ N) .setoid .Setoid.Carrier = ⊗-elt M N
-(M ⊗ N) .setoid .Setoid._≈_ x y = LiftS 0ℓ (⊗-eq x y)
-(M ⊗ N) .setoid .Setoid.isEquivalence .IsEquivalence.refl = liftS ⊗-eq-refl
-(M ⊗ N) .setoid .Setoid.isEquivalence .IsEquivalence.sym (liftS eq) = liftS (⊗-eq-sym eq)
-(M ⊗ N) .setoid .Setoid.isEquivalence .IsEquivalence.trans (liftS eq₁) (liftS eq₂) = liftS (⊗-eq-trans eq₁ eq₂)
-(M ⊗ N) .additive .CommutativeMonoid.ε = `ε
-(M ⊗ N) .additive .CommutativeMonoid._+_ = _`+`_
-(M ⊗ N) .additive .CommutativeMonoid.+-cong (liftS x₁≈x₂) (liftS y₁≈y₂) = liftS (⊗-eq-+-cong x₁≈x₂ y₁≈y₂)
-(M ⊗ N) .additive .CommutativeMonoid.+-lunit = liftS ⊗-eq-+-lunit
-(M ⊗ N) .additive .CommutativeMonoid.+-assoc = liftS ⊗-eq-+-assoc
-(M ⊗ N) .additive .CommutativeMonoid.+-comm = liftS ⊗-eq-+-comm
-(M ⊗ N) ._·_ = _`·`_
-(M ⊗ N) .·-cong s₁≈s₂ (liftS x₁≈x₂) = liftS (⊗-eq-·-cong s₁≈s₂ x₁≈x₂)
-(M ⊗ N) .·-mul = liftS ⊗-eq-·-mul
-(M ⊗ N) .·-unit = liftS ⊗-eq-·-unit
-(M ⊗ N) .+-distribʳ = liftS ⊗-eq-+-distribʳ
-(M ⊗ N) .+-distribˡ = liftS ⊗-eq-+-distribˡ
-(M ⊗ N) .zero-distribʳ = liftS ⊗-eq-zero-distribʳ
-(M ⊗ N) .zero-distribˡ = liftS ⊗-eq-zero-distribˡ
+  record Π-Carrier (D : Functor 𝒮 cat) : Set (0ℓ) where
+    field
+      Π-func : (x : 𝒮.obj) → D .fobj x .Carrier
+      Π-natural : ∀ {x₁ x₂} (f : x₁ 𝒮.⇒ x₂) → _≈_ (D .fobj x₂) (D .fmor f .func (Π-func x₁)) (Π-func x₂)
+  open Π-Carrier
 
--- Universal property: bilinear functions M, N ⇒ O are iso to linear functions M ⊗ N ⇒ O
---
--- Presumably this would help with proving that the above is a monoidal product?
+  Π : Functor 𝒮 cat → Semimodule
+  Π D .setoid .Setoid.Carrier = Π-Carrier D
+  Π D .setoid .Setoid._≈_ α β = ∀ x → D .fobj x ._≈_ (α .Π-func x) (β .Π-func x)
+  Π D .setoid .Setoid.isEquivalence .IsEquivalence.refl x = refl (fobj D x)
+  Π D .setoid .Setoid.isEquivalence .IsEquivalence.sym e x = sym (fobj D x) (e x)
+  Π D .setoid .Setoid.isEquivalence .IsEquivalence.trans e₁ e₂ x = trans (fobj D x) (e₁ x) (e₂ x)
+  Π D .additive .CommutativeMonoid.ε .Π-func x = D .fobj x .ε
+  Π D .additive .CommutativeMonoid.ε .Π-natural f = D .fmor f .preserve-ze
+  Π D .additive .CommutativeMonoid._+_ α₁ α₂ .Π-func x = D .fobj x ._+_ (α₁ .Π-func x) (α₂ .Π-func x)
+  Π D .additive .CommutativeMonoid._+_ α₁ α₂ .Π-natural f =
+    trans (fobj D _) (D .fmor f .preserve-+) (+-cong (fobj D _) (α₁ .Π-natural f) (α₂ .Π-natural f))
+  Π D .additive .CommutativeMonoid.+-cong e₁ e₂ x = +-cong (fobj D x) (e₁ x) (e₂ x)
+  Π D .additive .CommutativeMonoid.+-lunit x = +-lunit (fobj D x)
+  Π D .additive .CommutativeMonoid.+-assoc x = +-assoc (fobj D x)
+  Π D .additive .CommutativeMonoid.+-comm x = +-comm (fobj D x)
+  Π D ._·_ s α .Π-func x = D .fobj x ._·_ s (α .Π-func x)
+  Π D ._·_ s α .Π-natural f =
+    D .fobj _ .trans (D .fmor f .preserve-·) (D .fobj _ .·-cong S.refl (α .Π-natural f))
+  Π D .·-cong e e' x = ·-cong (D .fobj x) e (e' x)
+  Π D .·-mul x = ·-mul (D .fobj x)
+  Π D .·-unit x = ·-unit (D .fobj x)
+  Π D .+-distribʳ x = +-distribʳ (D .fobj x)
+  Π D .+-distribˡ x = +-distribˡ (D .fobj x)
+  Π D .zero-distribʳ x = zero-distribʳ (D .fobj x)
+  Π D .zero-distribˡ x = zero-distribˡ (D .fobj x)
 
+  limits : HasLimitCones 𝒮 cat
+  limits D .functor.Limit.apex = Π D
+  limits D .functor.Limit.cone .transf x .*→* ._⇒s_.func α = α .Π-func x
+  limits D .functor.Limit.cone .transf x .*→* ._⇒s_.func-resp-≈ α₁≈α₂ = α₁≈α₂ x
+  limits D .functor.Limit.cone .transf x .preserve-ze = D .fobj x .refl
+  limits D .functor.Limit.cone .transf x .preserve-+ = D .fobj x .refl
+  limits D .functor.Limit.cone .transf x .preserve-· = D .fobj x .refl
+  limits D .functor.Limit.cone .natural f .*≈* ._≈s_.func-eq {α₁} {α₂} α₁≈α₂ =
+    D .fobj _ .trans (α₁ .Π-natural f) (α₁≈α₂ _)
+  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .*→* ._⇒s_.func m .Π-func x = α .transf x .func m
+  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .*→* ._⇒s_.func m .Π-natural f = α .natural f .*≈* ._≈s_.func-eq (M .refl)
+  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .*→* ._⇒s_.func-resp-≈ m≈n x = α .transf x .func-resp-≈ m≈n
+  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .preserve-ze x = α .transf x .preserve-ze
+  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .preserve-+ x = α .transf x .preserve-+
+  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .preserve-· x = α .transf x .preserve-·
+  limits D .functor.Limit.isLimit .functor.IsLimit.lambda-cong {M} α≃β .*≈* ._≈s_.func-eq {m}{n} m≈n x = α≃β .transf-eq x .*≈* ._≈s_.func-eq m≈n
+  limits D .functor.Limit.isLimit .functor.IsLimit.lambda-eval α .transf-eq x .*≈* ._≈s_.func-eq = α .transf x .func-resp-≈
+  limits D .functor.Limit.isLimit .functor.IsLimit.lambda-ext f .*≈* ._≈s_.func-eq {m}{n} m≈n x = f .func-resp-≈ m≈n x
 
 _⊸_ : Semimodule → Semimodule → Semimodule
 (M ⊸ N) .setoid = Category.hom-setoid cat M N
@@ -327,70 +293,8 @@ _⊸_ : Semimodule → Semimodule → Semimodule
 (M ⊸ N) .zero-distribʳ {f} .*≈* ._≈s_.func-eq x₁≈x₂ = zero-distribʳ N
 (M ⊸ N) .zero-distribˡ {s} .*≈* ._≈s_.func-eq x₁≈x₂ = zero-distribˡ N
 
--- TODO: Tensor products and adjointness, or could just state that the
--- category is closed without the tensor.
+-- TODO: tensor products and adjointness
 
-------------------------------------------------------------------------------
-module _ (𝒮 : Category 0ℓ 0ℓ 0ℓ) where
-  private
-    module 𝒮 = Category 𝒮
-
-  open Functor
-  open NatTrans
-  open ≃-NatTrans
-
-  -- Set of Natural Transformations Id ⇒ D
-  record Π-Carrier (D : Functor 𝒮 cat) : Set (0ℓ) where
-    field
-      Π-func : (x : 𝒮.obj) → D .fobj x .Carrier
-      Π-natural : ∀ {x₁ x₂} (f : x₁ 𝒮.⇒ x₂) → _≈_ (D .fobj x₂) (D .fmor f .func (Π-func x₁)) (Π-func x₂)
-  open Π-Carrier
-
-  Π : Functor 𝒮 cat → Semimodule
-  Π D .setoid .Setoid.Carrier = Π-Carrier D
-  Π D .setoid .Setoid._≈_ α β = ∀ x → D .fobj x ._≈_ (α .Π-func x) (β .Π-func x)
-  Π D .setoid .Setoid.isEquivalence .IsEquivalence.refl x = refl (fobj D x)
-  Π D .setoid .Setoid.isEquivalence .IsEquivalence.sym x x₁ = sym (fobj D x₁) (x x₁)
-  Π D .setoid .Setoid.isEquivalence .IsEquivalence.trans z₁ z₂ x₁ = trans (fobj D x₁) (z₁ x₁) (z₂ x₁)
-  Π D .additive .CommutativeMonoid.ε .Π-func x = D .fobj x .ε
-  Π D .additive .CommutativeMonoid.ε .Π-natural f = D .fmor f .preserve-ze
-  Π D .additive .CommutativeMonoid._+_ α₁ α₂ .Π-func x = D .fobj x ._+_ (α₁ .Π-func x) (α₂ .Π-func x)
-  Π D .additive .CommutativeMonoid._+_ α₁ α₂ .Π-natural = λ f →
-                                                             trans (fobj D _) (D .fmor f .preserve-+)
-                                                             (+-cong (fobj D _) (α₁ .Π-natural f) (α₂ .Π-natural f))
-  Π D .additive .CommutativeMonoid.+-cong = λ z z₁ x → +-cong (fobj D x) (z x) (z₁ x)
-  Π D .additive .CommutativeMonoid.+-lunit = λ x₁ → +-lunit (fobj D x₁)
-  Π D .additive .CommutativeMonoid.+-assoc = λ x₁ → +-assoc (fobj D x₁)
-  Π D .additive .CommutativeMonoid.+-comm = λ x₁ → +-comm (fobj D x₁)
-  Π D ._·_ s α .Π-func x = D .fobj x ._·_ s (α .Π-func x)
-  Π D ._·_ s α .Π-natural f =
-    D .fobj _ .trans (D .fmor f .preserve-·) (D .fobj _ .·-cong S.refl (α .Π-natural f))
-  Π D .·-cong = λ z z₁ x → ·-cong (D .fobj x) z (z₁ x)
-  Π D .·-mul = λ x₁ → ·-mul (D .fobj x₁)
-  Π D .·-unit = λ x₁ → ·-unit (D .fobj x₁)
-  Π D .+-distribʳ = λ x₁ → +-distribʳ (D .fobj x₁)
-  Π D .+-distribˡ = λ x → +-distribˡ (D .fobj x)
-  Π D .zero-distribʳ = λ x₁ → zero-distribʳ (D .fobj x₁)
-  Π D .zero-distribˡ = λ x → zero-distribˡ (D .fobj x)
-
-  limits : HasLimits 𝒮 cat
-  limits D .functor.Limit.apex = Π D
-  limits D .functor.Limit.cone .transf x .*→* ._⇒s_.func α = α .Π-func x
-  limits D .functor.Limit.cone .transf x .*→* ._⇒s_.func-resp-≈ α₁≈α₂ = α₁≈α₂ x
-  limits D .functor.Limit.cone .transf x .preserve-ze = D .fobj x .refl
-  limits D .functor.Limit.cone .transf x .preserve-+ = D .fobj x .refl
-  limits D .functor.Limit.cone .transf x .preserve-· = D .fobj x .refl
-  limits D .functor.Limit.cone .natural f .*≈* ._≈s_.func-eq {α₁} {α₂} α₁≈α₂ =
-    D .fobj _ .trans (α₁ .Π-natural f) (α₁≈α₂ _)
-  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .*→* ._⇒s_.func m .Π-func x = α .transf x .func m
-  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .*→* ._⇒s_.func m .Π-natural f = α .natural f .*≈* ._≈s_.func-eq (M .refl)
-  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .*→* ._⇒s_.func-resp-≈ m≈n x = α .transf x .func-resp-≈ m≈n
-  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .preserve-ze x = α .transf x .preserve-ze
-  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .preserve-+ x = α .transf x .preserve-+
-  limits D .functor.Limit.isLimit .functor.IsLimit.lambda M α .preserve-· x = α .transf x .preserve-·
-  limits D .functor.Limit.isLimit .functor.IsLimit.lambda-cong {M} α≃β .*≈* ._≈s_.func-eq {m}{n} m≈n x = α≃β .transf-eq x .*≈* ._≈s_.func-eq m≈n
-  limits D .functor.Limit.isLimit .functor.IsLimit.lambda-eval α .transf-eq x .*≈* ._≈s_.func-eq = α .transf x .func-resp-≈
-  limits D .functor.Limit.isLimit .functor.IsLimit.lambda-ext f .*≈* ._≈s_.func-eq {m}{n} m≈n x = f .func-resp-≈ m≈n x
 
 ------------------------------------------------------------------------------
 -- Top-absorption makes addition idempotent, so every S-semimodule is a bounded join-semilattice and every
@@ -448,3 +352,4 @@ module JoinSemilattices
   joins-map {M} {N} f ._=>J_.func .preorder._=>_.mono x≤y = trans N (sym N (f .preserve-+)) (f .func-resp-≈ x≤y)
   joins-map {M} {N} f ._=>J_.∨-preserving = ≈→≤ N (f .preserve-+)
   joins-map {M} {N} f ._=>J_.⊥-preserving = ≈→≤ N (f .preserve-ze)
+

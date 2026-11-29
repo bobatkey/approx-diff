@@ -20,6 +20,7 @@ open import commutative-semiring using (CommutativeSemiring)
 open import Level using (lift; 0ℓ) public
 open import Data.Unit renaming (tt to ·) using () public
 open import Data.Product using (_,_) public
+open import Data.Sum using (inj₁; inj₂) public
 open import Relation.Binary.PropositionalEquality using (_≡_; refl) public
 open import Relation.Nullary using (yes; no)
 open import two renaming (I to ⊤; O to ⊥) using () public
@@ -80,6 +81,9 @@ private
 
 module D = Deriv coeff-b coeff-cong-b
 open ho-model-boolalg-sd-semimod.interp-boolean two.semiring two.semiring-boolean Sig D.BaseInterp1 public
+
+-- W-trees indexing the fibres of closed μ-types, for writing inputs.
+module T = Pm.Tree {n = 0} (λ ())
 
 open indexed-family._⇒f_ public
 open SemiMod-𝟚._⇒_ public

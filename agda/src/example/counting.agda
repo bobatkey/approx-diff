@@ -18,6 +18,7 @@ open import commutative-semiring using (CommutativeSemiring)
 open import Level using (lift; 0ℓ) public
 open import Data.Unit renaming (tt to ·) using () public
 open import Data.Product using (_,_) public
+open import Data.Sum using (inj₁; inj₂) public
 open import Relation.Binary.PropositionalEquality using (_≡_; refl) public
 open import Data.Nat using (ℕ) public
 open import Data.Nat.Base public using (nonZero)
@@ -74,6 +75,9 @@ private
 module D = BinDeriv unit-c unit-c unit-c unit-c unit-c-cong unit-c-cong unit-c-cong unit-c-cong
 open ho-model-sd-semimod.interp-sd semiring-N.semiring Sig D.BaseInterp1 public
 open SDSemiMod-ℕ public using (conjugate)
+
+-- W-trees indexing the fibres of closed μ-types, for writing inputs.
+module T = Pm.Tree {n = 0} (λ ())
 
 open indexed-family._⇒f_ public
 open SemiMod-ℕ._⇒_ public

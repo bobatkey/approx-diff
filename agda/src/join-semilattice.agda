@@ -30,7 +30,6 @@ record JoinSemilattice (A : Preorder) : Set (suc 0ℓ) where
     renaming (lunit to ∨-lunit; runit to ∨-runit)
     public
 
-
 module _ {A B : Preorder} where
   open Preorder
   open preorder._=>_
@@ -102,12 +101,10 @@ module _ where
   ∘-cong {A}{B}{C} {f₁ = f₁} f₁≃f₂ g₁≃g₂ .eqfunc .eqfun x =
     C .≃-trans (resp-≃ (f₁ .func) (g₁≃g₂ .eqfunc .eqfun x)) (f₁≃f₂ .eqfunc .eqfun _)
 
-  id-left : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} →
-            {f : X => Y} → (id ∘ f) ≃m f
+  id-left : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} → {f : X => Y} → (id ∘ f) ≃m f
   id-left {A} {B} .eqfunc .eqfun x = B .≃-refl
 
-  id-right : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} →
-            {f : X => Y} → (f ∘ id) ≃m f
+  id-right : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} → {f : X => Y} → (f ∘ id) ≃m f
   id-right {A} {B} .eqfunc .eqfun x = B .≃-refl
 
   assoc : ∀ {A B C D}
@@ -136,8 +133,7 @@ module _ where
     (f +m g) .∨-preserving =
       B.≤-trans (Y.∨-mono (f .∨-preserving) (g .∨-preserving))
                 (Y.interchange Y.∨-comm .proj₁)
-    (f +m g) .⊥-preserving =
-      B.≤-trans (Y.∨-mono (f .⊥-preserving) (g .⊥-preserving)) (Y.∨-lunit .proj₁)
+    (f +m g) .⊥-preserving = B.≤-trans (Y.∨-mono (f .⊥-preserving) (g .⊥-preserving)) (Y.∨-lunit .proj₁)
 
     +m-cong : ∀ {f₁ f₂ g₁ g₂ : X => Y} → f₁ ≃m f₂ → g₁ ≃m g₂ → (f₁ +m g₁) ≃m (f₂ +m g₂)
     +m-cong f₁≃f₂ g₁≃g₂ .eqfunc .eqfun x = Y.∨-cong (f₁≃f₂ .eqfunc .eqfun x) (g₁≃g₂ .eqfunc .eqfun x)
@@ -152,16 +148,13 @@ module _ where
     +m-lunit : ∀ {f} → (εm +m f) ≃m f
     +m-lunit .eqfunc .eqfun x = Y.∨-lunit
 
-  -- Bilinearity of composition
   module _ {A B C}
            {X : JoinSemilattice A}{Y : JoinSemilattice B}{Z : JoinSemilattice C} where
 
-    comp-bilinear₁ : ∀ (f₁ f₂ : Y => Z) (g : X => Y) →
-                       ((f₁ +m f₂) ∘ g) ≃m ((f₁ ∘ g) +m (f₂ ∘ g))
+    comp-bilinear₁ : ∀ (f₁ f₂ : Y => Z) (g : X => Y) → ((f₁ +m f₂) ∘ g) ≃m ((f₁ ∘ g) +m (f₂ ∘ g))
     comp-bilinear₁ f₁ f₂ g .eqfunc .eqfun x = C .≃-refl
 
-    comp-bilinear₂ : ∀ (f : Y => Z) (g₁ g₂ : X => Y) →
-                       (f ∘ (g₁ +m g₂)) ≃m ((f ∘ g₁) +m (f ∘ g₂))
+    comp-bilinear₂ : ∀ (f : Y => Z) (g₁ g₂ : X => Y) → (f ∘ (g₁ +m g₂)) ≃m ((f ∘ g₁) +m (f ∘ g₂))
     comp-bilinear₂ f g₁ g₂ .eqfunc .eqfun x = ∨-preserving-≃ f
 
     comp-bilinear-ε₁ : ∀ (f : X => Y) → (εm ∘ f) ≃m εm {X = X} {Y = Z}
@@ -186,7 +179,6 @@ module _ where
   𝟙 .∨-isJoin .IsJoin.[_,_] tt tt = tt
   𝟙 .⊥-isBottom .IsBottom.≤-bottom = tt
 
-  -- this is a zero object (both initial and terminal)
   initial : ∀ {A}{X : JoinSemilattice A} → 𝟙 => X
   initial = ⊥-map
 
@@ -216,7 +208,6 @@ module _ where
 ------------------------------------------------------------------------------
 -- Set-wide direct sums of JoinSemilattices
 module _ (I : Set) {A : I -> Preorder} (X : (i : I) → JoinSemilattice (A i)) where
-    -- Now where I is a Setoid, and (A,X) is a family of JoinSemilattices respecting equality
   open Preorder
   open JoinSemilattice
   open _=>_
@@ -276,8 +267,7 @@ module _ (I : Set) {A : I -> Preorder} (X : (i : I) → JoinSemilattice (A i)) w
     elim-⨁-func-monotone ≤f-bot = Z.≤-bottom
     elim-⨁-func-monotone ≤f-inl = Z.inl
     elim-⨁-func-monotone ≤f-inr = Z.inr
-    elim-⨁-func-monotone (≤f-case j₁≤j₃ j₂≤j₃) =
-      Z.[ elim-⨁-func-monotone j₁≤j₃ ∨ elim-⨁-func-monotone j₂≤j₃ ]
+    elim-⨁-func-monotone (≤f-case j₁≤j₃ j₂≤j₃) = Z.[ elim-⨁-func-monotone j₁≤j₃ ∨ elim-⨁-func-monotone j₂≤j₃ ]
 
     elim-⨁ : ⨁ => Z
     elim-⨁ .func .fun = elim-⨁-func
@@ -305,7 +295,6 @@ module _ where
     Y .∨-isJoin .IsJoin.[_,_] y₁≤z₂ y₂≤z₂
   (X ⊕ Y) .⊥-isBottom .IsBottom.≤-bottom = IsBottom.≤-bottom (X .⊥-isBottom) , IsBottom.≤-bottom (Y .⊥-isBottom)
 
-  -- Product bits:
   project₁ : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} → (X ⊕ Y) => X
   project₁ .func .fun = proj₁
   project₁ .func .mono = proj₁
@@ -347,9 +336,6 @@ module _ where
              ⟨ project₁ ∘ f , project₂ ∘ f ⟩ ≃m f
   pair-ext {B = B} {C = C} f .eqfunc .eqfun x = (B × C) .≃-refl
 
-  -- FIXME: deduce biproducts from cmon-enrichment
-
-  -- Coproduct bits:
   inject₁ : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} → X => (X ⊕ Y)
   inject₁ {Y = Y} .func .fun x = x , Y .⊥
   inject₁ {B = B} .func .mono x≤x' = x≤x' , B .≤-refl
@@ -430,12 +416,11 @@ module _ where
           module Y = JoinSemilattice Y
           module X = JoinSemilattice X
 
-  -- Biproduct properties
   proj₁-inverts-inj₁ : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} → (project₁ {X = X}{Y} ∘ inject₁) ≃m id
   proj₁-inverts-inj₁ {A} ._≃m_.eqfunc .eqfun x = ≃-refl A
 
-  proj₂-inverts-inj₂ : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} → (project₁ {X = X}{Y} ∘ inject₁) ≃m id
-  proj₂-inverts-inj₂ {A} ._≃m_.eqfunc .eqfun x = ≃-refl A
+  proj₂-inverts-inj₂ : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} → (project₂ {X = X}{Y} ∘ inject₂) ≃m id
+  proj₂-inverts-inj₂ {A}{B} ._≃m_.eqfunc .eqfun x = ≃-refl B
 
   proj₁-zeroes-inj₂ : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} → (project₁ {X = X}{Y} ∘ inject₂) ≃m ⊥-map
   proj₁-zeroes-inj₂ {A} ._≃m_.eqfunc .eqfun x = ≃-refl A
@@ -538,37 +523,41 @@ module _ where
   L-dup {A} .∨-preserving {< _ >} {< _ >} = A .≤-refl
   L-dup .⊥-preserving = tt
 
-  L-costrength : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} →
-                 L (X ⊕ Y) => (X ⊕ L Y)
+  L-costrength : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} → L (X ⊕ Y) => (X ⊕ L Y)
   L-costrength {X = X}{Y = Y} .func .fun bottom = (X ⊕ L Y) .⊥
   L-costrength .func .fun < x , y > = x , < y >
   L-costrength {A} .func .mono {bottom} {bottom} e = A .≤-refl , tt
-  L-costrength {X = X} .func .mono {bottom} {< x >} e =
-    X .⊥-isBottom .IsBottom.≤-bottom , tt
+  L-costrength {X = X} .func .mono {bottom} {< x >} e = X .⊥-isBottom .IsBottom.≤-bottom , tt
   L-costrength .func .mono {< x >} {< x₁ >} e = e
-  L-costrength {X = X} .∨-preserving {bottom} {bottom} =
-    (X .∨-isJoin .IsJoin.inr) , tt
-  L-costrength {A} {B} {X} .∨-preserving {bottom} {< x >} =
-    X .∨-isJoin .IsJoin.inr , B .≤-refl
-  L-costrength {A} {B} {X} .∨-preserving {< x >} {bottom} =
-    X .∨-isJoin .IsJoin.inl , B .≤-refl
-  L-costrength {A} {B} .∨-preserving {< _ >} {< _ >} =
-    A .≤-refl , B .≤-refl
+  L-costrength {X = X} .∨-preserving {bottom} {bottom} = (X .∨-isJoin .IsJoin.inr) , tt
+  L-costrength {A} {B} {X} .∨-preserving {bottom} {< x >} = X .∨-isJoin .IsJoin.inr , B .≤-refl
+  L-costrength {A} {B} {X} .∨-preserving {< x >} {bottom} = X .∨-isJoin .IsJoin.inl , B .≤-refl
+  L-costrength {A} {B} .∨-preserving {< _ >} {< _ >} = A .≤-refl , B .≤-refl
   L-costrength {A} .⊥-preserving = A .≤-refl , tt
 
-{-
-  L-coassoc : ∀ {A}{X : JoinSemilattice A} → (L-map L-dup ∘ L-dup) ≃m (L-dup ∘ L-dup {X = X})
-  L-coassoc .eqfunc .eqfun bottom .proj₁ = tt
-  L-coassoc .eqfunc .eqfun bottom .proj₂ = tt
-  L-coassoc {A} .eqfunc .eqfun < x > = A .≃-refl
+  L-costrength-natural : ∀ {A₁ A₂ B₁ B₂}
+                         {X₁ : JoinSemilattice A₁} {X₂ : JoinSemilattice A₂}
+                         {Y₁ : JoinSemilattice B₁} {Y₂ : JoinSemilattice B₂}
+                         (f : X₁ => X₂) (g : Y₁ => Y₂) →
+                         (⟨ f ∘ project₁ , L-map g ∘ project₂ ⟩ ∘ L-costrength {X = X₁} {Y = Y₁}) ≃m
+                         (L-costrength {X = X₂} {Y = Y₂} ∘ L-map ⟨ f ∘ project₁ , g ∘ project₂ ⟩)
+  L-costrength-natural {X₂ = X₂} f g .eqfunc .eqfun bottom .proj₁ = f .⊥-preserving , tt
+  L-costrength-natural {X₂ = X₂} f g .eqfunc .eqfun bottom .proj₂ = X₂ .⊥-isBottom .IsBottom.≤-bottom , tt
+  L-costrength-natural {A₂ = A₂} {B₂ = B₂} f g .eqfunc .eqfun < x , y > = (A₂ × B₂) .≃-refl
 
-  L-unit1 : ∀ {A}{X : JoinSemilattice A} → (L-counit ∘ L-dup) ≃m id {X = L X}
-  L-unit1 .eqfunc .eqfun bottom .proj₁ = tt
-  L-unit1 .eqfunc .eqfun bottom .proj₂ = tt
-  L-unit1 {A} .eqfunc .eqfun < x > = A .≃-refl
+  L-costrength-p₂ : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} →
+                    (project₂ {X = X} {Y = L Y} ∘ L-costrength {X = X} {Y = Y}) ≃m L-map (project₂ {X = X} {Y = Y})
+  L-costrength-p₂ .eqfunc .eqfun bottom = tt , tt
+  L-costrength-p₂ {B = B} .eqfunc .eqfun < x , y > = B .≃-refl
 
-  L-unit2 : ∀ {A}{X : JoinSemilattice A} → (L-map L-counit ∘ L-dup) ≃m id {X = L X}
-  L-unit2 .eqfunc .eqfun bottom .proj₁ = tt
-  L-unit2 .eqfunc .eqfun bottom .proj₂ = tt
-  L-unit2 {A} .eqfunc .eqfun < x > = A .≃-refl
--}
+  L-costrength-assoc : ∀ {A B}{X : JoinSemilattice A}{Y : JoinSemilattice B} →
+                       ([ inject₁ {X = X} {Y = L Y} , L-costrength {X = X} {Y = Y} ] ∘ L-costrength {X = X} {Y = X ⊕ Y}) ≃m
+                       (L-costrength {X = X} {Y = Y} ∘ L-map [ inject₁ {X = X} {Y = Y} , id {X = X ⊕ Y} ])
+  L-costrength-assoc {A = A} {B = B} {X = X} {Y = Y} .eqfunc .eqfun bottom .proj₁ =
+    X .∨-isJoin .IsJoin.[_,_] (A .≤-refl) (A .≤-refl) , tt
+  L-costrength-assoc {A = A} {B = B} {X = X} {Y = Y} .eqfunc .eqfun bottom .proj₂ =
+    X .∨-isJoin .IsJoin.inl , tt
+  L-costrength-assoc {A = A} {B = B} {X = X} {Y = Y} .eqfunc .eqfun < x , (x' , y) > .proj₁ =
+    A .≤-refl , Y .∨-isJoin .IsJoin.inr
+  L-costrength-assoc {A = A} {B = B} {X = X} {Y = Y} .eqfunc .eqfun < x , (x' , y) > .proj₂ =
+    A .≤-refl , Y .∨-isJoin .IsJoin.[_,_] (Y .⊥-isBottom .IsBottom.≤-bottom) (B .≤-refl)

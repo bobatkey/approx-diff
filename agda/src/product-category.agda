@@ -2,12 +2,30 @@
 
 module product-category where
 
+open import Data.Fin using (Fin)
+open import Data.Nat using (ℕ)
 open import Level using (_⊔_)
 open import Data.Product using (_×_; _,_; proj₁; proj₂)
 open import prop using (_∧_; _,_; proj₁; proj₂)
 open import prop-setoid using (IsEquivalence)
 open import categories using (Category; HasProducts; HasTerminal)
-open import functor using (Functor; Limit; IsLimit; _∘F_; NatTrans; ≃-NatTrans)
+open import functor using (Functor; Limit; IsLimit; Colimit; IsColimit; _∘F_; NatTrans; ≃-NatTrans)
+
+open IsEquivalence
+
+_^_ : ∀ {o m e} → Category o m e → ℕ → Category o m e
+(𝒞 ^ n) .Category.obj           = Fin n → Category.obj 𝒞
+(𝒞 ^ n) .Category._⇒_ δ δ'      = ∀ i → Category._⇒_ 𝒞 (δ i) (δ' i)
+(𝒞 ^ n) .Category._≈_ fs gs     = ∀ i → Category._≈_ 𝒞 (fs i) (gs i)
+(𝒞 ^ n) .Category.isEquiv .refl                 i = Category.isEquiv 𝒞 .refl
+(𝒞 ^ n) .Category.isEquiv .sym fs≈gs            i = Category.isEquiv 𝒞 .sym (fs≈gs i)
+(𝒞 ^ n) .Category.isEquiv .trans fs≈gs gs≈hs    i = Category.isEquiv 𝒞 .trans (fs≈gs i) (gs≈hs i)
+(𝒞 ^ n) .Category.id δ                          i = Category.id 𝒞 (δ i)
+(𝒞 ^ n) .Category._∘_ fs gs                     i = Category._∘_ 𝒞 (fs i) (gs i)
+(𝒞 ^ n) .Category.∘-cong fs≈fs' gs≈gs'          i = Category.∘-cong 𝒞 (fs≈fs' i) (gs≈gs' i)
+(𝒞 ^ n) .Category.id-left                       i = Category.id-left 𝒞
+(𝒞 ^ n) .Category.id-right                      i = Category.id-right 𝒞
+(𝒞 ^ n) .Category.assoc fs gs hs                i = Category.assoc 𝒞 (fs i) (gs i) (hs i)
 
 module _ {o₁ m₁ e₁ o₂ m₂ e₂} (𝒞 : Category o₁ m₁ e₁) (𝒟 : Category o₂ m₂ e₂) where
 
@@ -40,8 +58,7 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
     module 𝒞 = Category 𝒞
     module 𝒟 = Category 𝒟
 
-  pairF : ∀ {o₃ m₃ e₃} {ℰ : Category o₃ m₃ e₃} →
-          Functor ℰ 𝒞 → Functor ℰ 𝒟 → Functor ℰ (product 𝒞 𝒟)
+  pairF : ∀ {o₃ m₃ e₃} {ℰ : Category o₃ m₃ e₃} → Functor ℰ 𝒞 → Functor ℰ 𝒟 → Functor ℰ (product 𝒞 𝒟)
   pairF F G .fobj e = (F .fobj e) , (G .fobj e)
   pairF F G .fmor f = (F .fmor f) , (G .fmor f)
   pairF F G .fmor-cong f₁≈f₂ = (F .fmor-cong f₁≈f₂) , (G .fmor-cong f₁≈f₂)
@@ -62,19 +79,16 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
   project₂ .fmor-id = 𝒟.≈-refl
   project₂ .fmor-comp f g = 𝒟.≈-refl
 
-  -- FIXME: natural isomorphisms to show that this is a product
-
-
-  -- Limits in product categories
   module _ {o₃ m₃ e₃} (𝒮 : Category o₃ m₃ e₃) where
 
     open Limit
     open IsLimit
+    open Colimit
+    open IsColimit
     open NatTrans
     open ≃-NatTrans
 
-    product-limit : (D : Functor 𝒮 (product 𝒞 𝒟)) →
-                    Limit (project₁ ∘F D) → Limit (project₂ ∘F D) → Limit D
+    product-limit : (D : Functor 𝒮 (product 𝒞 𝒟)) → Limit (project₁ ∘F D) → Limit (project₂ ∘F D) → Limit D
     product-limit D limit𝒞 limit𝒟 .apex = limit𝒞 .apex , limit𝒟 .apex
     product-limit D limit𝒞 limit𝒟 .cone .transf s = limit𝒞 .cone .transf s , limit𝒟 .cone .transf s
     product-limit D limit𝒞 limit𝒟 .cone .natural f = limit𝒞 .cone .natural f , limit𝒟 .cone .natural f
@@ -95,7 +109,28 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
        (limit𝒟 .lambda-cong (record { transf-eq = λ _ → 𝒟.≈-refl }))
        (limit𝒟 .lambda-ext (f .proj₂))
 
-  -- Products as a special case
+    product-colimit : (D : Functor 𝒮 (product 𝒞 𝒟)) →
+                      Colimit (project₁ ∘F D) → Colimit (project₂ ∘F D) → Colimit D
+    product-colimit D colimit𝒞 colimit𝒟 .apex = colimit𝒞 .apex , colimit𝒟 .apex
+    product-colimit D colimit𝒞 colimit𝒟 .cocone .transf s = colimit𝒞 .cocone .transf s , colimit𝒟 .cocone .transf s
+    product-colimit D colimit𝒞 colimit𝒟 .cocone .natural f = colimit𝒞 .cocone .natural f , colimit𝒟 .cocone .natural f
+    product-colimit D colimit𝒞 colimit𝒟 .isColimit .colambda (x , y) α =
+      colimit𝒞 .colambda x (record { transf = λ s → α .transf s .proj₁ ; natural = λ f → α .natural f .proj₁ }) ,
+      colimit𝒟 .colambda y (record { transf = λ s → α .transf s .proj₂ ; natural = λ f → α .natural f .proj₂ })
+    product-colimit D colimit𝒞 colimit𝒟 .isColimit .colambda-cong α≃β =
+      colimit𝒞 .colambda-cong (record { transf-eq = λ s → α≃β .transf-eq s .proj₁ }) ,
+      colimit𝒟 .colambda-cong (record { transf-eq = λ s → α≃β .transf-eq s .proj₂ })
+    product-colimit D colimit𝒞 colimit𝒟 .isColimit .colambda-coeval (x , y) α .transf-eq s =
+      colimit𝒞 .colambda-coeval x (record { transf = λ s → α .transf s .proj₁ ; natural = _ }) .transf-eq s ,
+      colimit𝒟 .colambda-coeval y (record { transf = λ s → α .transf s .proj₂ ; natural = _ }) .transf-eq s
+    product-colimit D colimit𝒞 colimit𝒟 .isColimit .colambda-ext (x , y) f =
+      𝒞.≈-trans
+       (colimit𝒞 .colambda-cong (record { transf-eq = λ _ → 𝒞.≈-refl }))
+       (colimit𝒞 .colambda-ext x (f .proj₁)) ,
+      𝒟.≈-trans
+       (colimit𝒟 .colambda-cong (record { transf-eq = λ _ → 𝒟.≈-refl }))
+       (colimit𝒟 .colambda-ext y (f .proj₂))
+
   module _ (𝒞P : HasProducts 𝒞) (𝒟P : HasProducts 𝒟) where
 
     private
@@ -112,7 +147,6 @@ module _ {o₁ m₁ e₁ o₂ m₂ e₂} {𝒞 : Category o₁ m₁ e₁} {𝒟 
     product-products .HasProducts.pair-p₂ (f₁ , f₂) (g₁ , g₂) = 𝒞P.pair-p₂ f₁ g₁ , 𝒟P.pair-p₂ f₂ g₂
     product-products .HasProducts.pair-ext (f₁ , f₂) = 𝒞P.pair-ext f₁ , 𝒟P.pair-ext f₂
 
-  -- Terminal objects as a special case
   module _ (𝒞T : HasTerminal 𝒞) (𝒟T : HasTerminal 𝒟) where
 
     private

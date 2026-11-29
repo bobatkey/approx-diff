@@ -17,7 +17,7 @@ open import categories using (HasTerminal; Category)
 
 import fam
 
-open import Data.Rational using (ℚ; _≤_; _⊔_; _⊓_; _+_; _-_; 0ℚ; -_; Positive; _*_; _÷_; NonZero)
+open import Data.Rational using (ℚ; _≤_; _⊔_; _⊓_; _+_; _-_; 0ℚ; 1ℚ; -_; Positive; _*_; _÷_; NonZero)
 open import Data.Rational.Properties
   using (
     ≤-refl; ≤-trans; ⊓-glb; ⊔-lub; p⊓q≤p; p⊓q≤q; +-mono-≤; module ≤-Reasoning; +-comm; ≤-reflexive; +-assoc;
@@ -219,7 +219,6 @@ module Galois where
 
   𝟙 = terminal .HasTerminal.witness
 
-  -- Meet-preserving forwards map (right adjoint).
   add⁎ : ∀ q₁ q₂ → Intv q₁ → Intv q₂ → Intv (q₁ + q₂)
   add⁎ q₁ q₂ x y .lower = (q₂ + x .lower) ⊓ (q₁ + y .lower)
   add⁎ q₁ q₂ x y .upper = (q₂ + x .upper) ⊔ (q₁ + y .upper)
@@ -335,6 +334,20 @@ module Galois where
   zero-mor .famf .transf _ ._⇒g_.left⊣right {tt} {< x >} .proj₂ _ = x .l≤q , x .q≤u
   zero-mor .famf .natural e .right-eq .eqfun _ = (liftS ≤-refl , liftS ≤-refl) , liftS ≤-refl , liftS ≤-refl
 
+  one-mor : Fam.Mor 𝟙 ℚ-intv
+  one-mor .idxf .prop-setoid._⇒_.func _ = 1ℚ
+  one-mor .idxf .prop-setoid._⇒_.func-resp-≈ _ = liftS ≡-refl
+  one-mor .famf .transf _ ._⇒g_.right ._=>_.fun _ =
+    < record { lower = 1ℚ ; upper = 1ℚ ; l≤q = liftS ≤-refl ; q≤u = liftS ≤-refl } >
+  one-mor .famf .transf _ ._⇒g_.right ._=>_.mono _ = liftS ≤-refl , liftS ≤-refl
+  one-mor .famf .transf _ ._⇒g_.left ._=>_.fun _ = tt
+  one-mor .famf .transf _ ._⇒g_.left ._=>_.mono _ = tt
+  one-mor .famf .transf _ ._⇒g_.left⊣right {tt} {y} .proj₁ _ = tt
+  one-mor .famf .transf _ ._⇒g_.left⊣right {tt} {bottom} .proj₂ _ = tt
+  one-mor .famf .transf _ ._⇒g_.left⊣right {tt} {< x >} .proj₂ _ = x .l≤q , x .q≤u
+  one-mor .famf .natural e .right-eq .eqfun _ = (liftS ≤-refl , liftS ≤-refl) , liftS ≤-refl , liftS ≤-refl
+  one-mor .famf .natural e .left-eq .eqfun _ = tt , tt
+
 ------------------------------------------------------------------------------
 -- Conjugate (forward) interpretation
 module Conjugate where
@@ -353,7 +366,6 @@ module Conjugate where
 
   𝟙 = terminal .HasTerminal.witness
 
-  -- Join-preserving forwards map (Tarski conjugate).
   addᵀ : ∀ q₁ q₂ → Intv q₁ → Intv q₂ → Intv (q₁ + q₂)
   addᵀ q₁ q₂ x y .lower = (q₂ + x .lower) ⊔ (q₁ + y .lower)
   addᵀ q₁ q₂ x y .upper = (q₂ + x .upper) ⊓ (q₁ + y .upper)
@@ -371,7 +383,6 @@ module Conjugate where
     liftS (⊔-mono-≤ (+-mono-≤ (≤-refl {q₂}) ϕ₁) (+-mono-≤ (≤-refl {q₁}) ψ₁)) ,
     liftS (⊓-mono-≤ (+-mono-≤ (≤-refl {q₂}) ϕ₂) (+-mono-≤ (≤-refl {q₁}) ψ₂))
 
-  -- Partial-input case of addᵀ: shifts x's bounds by q₂, the result Intv (q₁+q₂).
   addᵀ-r : ∀ q₁ q₂ → Intv q₁ → Intv (q₁ + q₂)
   addᵀ-r q₁ q₂ x .lower = q₂ + x .lower
   addᵀ-r q₁ q₂ x .upper = q₂ + x .upper
@@ -396,7 +407,6 @@ module Conjugate where
   addᵀ-l-mono q₁ q₂ (liftS ϕ₁ , liftS ϕ₂) =
     liftS (+-mono-≤ (≤-refl {q₁}) ϕ₁) , liftS (+-mono-≤ (≤-refl {q₁}) ϕ₂)
 
-  -- addᵀ as the join of the two partial-input contributions; basis of join-preservation.
   addᵀ-split-≤ : ∀ q₁ q₂ x y → addᵀ q₁ q₂ x y ⊑ (addᵀ-r q₁ q₂ x ⊔I addᵀ-l q₁ q₂ y)
   addᵀ-split-≤ q₁ q₂ x y = ⊑I-isPreorder .refl {addᵀ q₁ q₂ x y}
 
@@ -628,6 +638,24 @@ module Conjugate where
   zero-mor .famf .natural e ._≃c_.left-eq ._≃J_.eqfunc ._≃m_.eqfun bottom = tt , tt
   zero-mor .famf .natural e ._≃c_.left-eq ._≃J_.eqfunc ._≃m_.eqfun < x > = tt , tt
 
+  one-mor : Fam.Mor 𝟙 ℚ-intv
+  one-mor .idxf .prop-setoid._⇒_.func _ = 1ℚ
+  one-mor .idxf .prop-setoid._⇒_.func-resp-≈ _ = liftS ≡-refl
+  one-mor .famf .transf _ ._⇒c_.right ._=>J_.func ._=>_.fun tt = bottom
+  one-mor .famf .transf _ ._⇒c_.right ._=>J_.func ._=>_.mono {tt} {tt} _ = tt
+  one-mor .famf .transf _ ._⇒c_.right ._=>J_.∨-preserving = tt
+  one-mor .famf .transf _ ._⇒c_.right ._=>J_.⊥-preserving = tt
+  one-mor .famf .transf _ ._⇒c_.left ._=>J_.func ._=>_.fun _ = tt
+  one-mor .famf .transf _ ._⇒c_.left ._=>J_.func ._=>_.mono _ = tt
+  one-mor .famf .transf _ ._⇒c_.left ._=>J_.∨-preserving = tt
+  one-mor .famf .transf _ ._⇒c_.left ._=>J_.⊥-preserving = tt
+  one-mor .famf .transf _ ._⇒c_.conjugate .proj₁ _ = tt
+  one-mor .famf .transf _ ._⇒c_.conjugate {x = tt} {y = bottom} .proj₂ _ = tt
+  one-mor .famf .transf _ ._⇒c_.conjugate {x = tt} {y = < _ >} .proj₂ _ = tt
+  one-mor .famf .natural e ._≃c_.right-eq ._≃J_.eqfunc ._≃m_.eqfun tt = tt , tt
+  one-mor .famf .natural e ._≃c_.left-eq ._≃J_.eqfunc ._≃m_.eqfun bottom = tt , tt
+  one-mor .famf .natural e ._≃c_.left-eq ._≃J_.eqfunc ._≃m_.eqfun < x > = tt , tt
+
   add-mor : Fam.Mor (ℚ-intv ⊗ ℚ-intv) ℚ-intv
   add-mor .idxf .prop-setoid._⇒_.func (q₁ , q₂) = q₁ + q₂
   add-mor .idxf .prop-setoid._⇒_.func-resp-≈ (liftS ≡-refl , liftS ≡-refl) = liftS ≡-refl
@@ -689,6 +717,5 @@ module _ (r : ℚ) {{_ : Positive r}} where
   scale-galois₁ q x y (liftS ϕ₁ , liftS ϕ₂) =
     (liftS {!!}) ,
     (liftS {!!})
-
 
 -}

@@ -84,10 +84,8 @@ module _ where
   _∘_ : ∀ {A B C}{X : MeetSemilattice A}{Y : MeetSemilattice B}{Z : MeetSemilattice C} →
         Y => Z → X => Y → X => Z
   (f ∘ g) .func = f .func preorder.∘ g .func
-  _∘_ {C = C} f g .∧-preserving =
-    C .≤-trans (f .∧-preserving) (f .func .mono (g .∧-preserving))
-  _∘_ {C = C} f g .⊤-preserving =
-    C .≤-trans (f .⊤-preserving) (f .func .mono (g .⊤-preserving))
+  _∘_ {C = C} f g .∧-preserving = C .≤-trans (f .∧-preserving) (f .func .mono (g .∧-preserving))
+  _∘_ {C = C} f g .⊤-preserving = C .≤-trans (f .⊤-preserving) (f .func .mono (g .⊤-preserving))
 
   open _≃m_
   open preorder._≃m_
@@ -98,12 +96,10 @@ module _ where
   ∘-cong {A}{B}{C} {f₁ = f₁} f₁≃f₂ g₁≃g₂ .eqfunc .eqfun x =
     C .≃-trans (resp-≃ (f₁ .func) (g₁≃g₂ .eqfunc .eqfun x)) (f₁≃f₂ .eqfunc .eqfun _)
 
-  id-left : ∀ {A B}{X : MeetSemilattice A}{Y : MeetSemilattice B} →
-            {f : X => Y} → (id ∘ f) ≃m f
+  id-left : ∀ {A B}{X : MeetSemilattice A}{Y : MeetSemilattice B} → {f : X => Y} → (id ∘ f) ≃m f
   id-left {A} {B} .eqfunc .eqfun x = B .≃-refl
 
-  id-right : ∀ {A B}{X : MeetSemilattice A}{Y : MeetSemilattice B} →
-            {f : X => Y} → (f ∘ id) ≃m f
+  id-right : ∀ {A B}{X : MeetSemilattice A}{Y : MeetSemilattice B} → {f : X => Y} → (f ∘ id) ≃m f
   id-right {A} {B} .eqfunc .eqfun x = B .≃-refl
 
   assoc : ∀ {A B C D}
@@ -116,8 +112,6 @@ module _ where
   assoc {D = D} f g h .eqfunc .eqfun x = D .≃-refl
 
   -- Commutative Monoid structure
-  --
-  -- FIXME: this is true of any monoids: generalise!
   module _ {A B}{X : MeetSemilattice A}{Y : MeetSemilattice B} where
     open preorder._≃m_
     private
@@ -136,8 +130,7 @@ module _ where
     (f +m g) .∧-preserving =
       B.≤-trans (Y.interchange Y.∧-comm .proj₁)
                 (Y.∧-mono (f .∧-preserving) (g .∧-preserving))
-    (f +m g) .⊤-preserving =
-      B.≤-trans (Y.∧-lunit .proj₂) (Y.∧-mono (f .⊤-preserving) (g .⊤-preserving))
+    (f +m g) .⊤-preserving = B.≤-trans (Y.∧-lunit .proj₂) (Y.∧-mono (f .⊤-preserving) (g .⊤-preserving))
 
     +m-cong : ∀ {f₁ f₂ g₁ g₂ : X => Y} → f₁ ≃m f₂ → g₁ ≃m g₂ → (f₁ +m g₁) ≃m (f₂ +m g₂)
     +m-cong f₁≃f₂ g₁≃g₂ .eqfunc .eqfun x = Y.∧-cong (f₁≃f₂ .eqfunc .eqfun x) (g₁≃g₂ .eqfunc .eqfun x)
@@ -152,17 +145,14 @@ module _ where
     +m-lunit : ∀ {f} → (εm +m f) ≃m f
     +m-lunit .eqfunc .eqfun x = Y.∧-lunit
 
-  -- Bilinearity of composition
   module _ {A B C}
            {X : MeetSemilattice A}{Y : MeetSemilattice B}{Z : MeetSemilattice C} where
     open preorder._≃m_
 
-    comp-bilinear₁ : ∀ (f₁ f₂ : Y => Z) (g : X => Y) →
-                       ((f₁ +m f₂) ∘ g) ≃m ((f₁ ∘ g) +m (f₂ ∘ g))
+    comp-bilinear₁ : ∀ (f₁ f₂ : Y => Z) (g : X => Y) → ((f₁ +m f₂) ∘ g) ≃m ((f₁ ∘ g) +m (f₂ ∘ g))
     comp-bilinear₁ f₁ f₂ g .eqfunc .eqfun x = C .≃-refl
 
-    comp-bilinear₂ : ∀ (f : Y => Z) (g₁ g₂ : X => Y) →
-                       (f ∘ (g₁ +m g₂)) ≃m ((f ∘ g₁) +m (f ∘ g₂))
+    comp-bilinear₂ : ∀ (f : Y => Z) (g₁ g₂ : X => Y) → (f ∘ (g₁ +m g₂)) ≃m ((f ∘ g₁) +m (f ∘ g₂))
     comp-bilinear₂ f g₁ g₂ .eqfunc .eqfun x = C .≃-sym (∧-preserving-≃ f)
 
     comp-bilinear-ε₁ : ∀ (f : X => Y) → (εm ∘ f) ≃m εm {X = X} {Y = Z}
@@ -306,8 +296,7 @@ module _ where
   [_,_] : ∀ {A B C}{X : MeetSemilattice A}{Y : MeetSemilattice B}{Z : MeetSemilattice C} →
           X => Z → Y => Z → (X ⊕ Y) => Z
   [_,_] {Z = Z} f g .func .fun (x , y) = Z ._∧_ (f .func .fun x) (g .func .fun y)
-  [_,_] {Z = Z} f g .func .mono (x₁≤x₂ , y₁≤y₂) =
-    ∧-mono Z (f .func .mono x₁≤x₂) (g .func .mono y₁≤y₂)
+  [_,_] {Z = Z} f g .func .mono (x₁≤x₂ , y₁≤y₂) = ∧-mono Z (f .func .mono x₁≤x₂) (g .func .mono y₁≤y₂)
   [_,_] {C = C}{Z = Z} f g .∧-preserving {x , y} {x' , y'} =
     C .≤-trans (Z.interchange Z.∧-comm .proj₁)
                (Z.∧-mono (f .∧-preserving) (g .∧-preserving))
@@ -323,6 +312,8 @@ module _ where
   open MeetSemilattice
   open _=>_
   open preorder._=>_
+  open _≃m_
+  open preorder._≃m_
 
   L : ∀ {A} → MeetSemilattice A → MeetSemilattice (preorder.L A)
   L X ._∧_ bottom _ = bottom
@@ -339,8 +330,7 @@ module _ where
   L X .∧-isMeet .IsMeet.⟨_,_⟩ {bottom} {bottom} {z} x≤y x≤z = tt
   L X .∧-isMeet .IsMeet.⟨_,_⟩ {bottom} {< y >}  {bottom} x≤y x≤z = tt
   L X .∧-isMeet .IsMeet.⟨_,_⟩ {bottom} {< y >}  {< z >} x≤y x≤z = tt
-  L X .∧-isMeet .IsMeet.⟨_,_⟩ {< x >}  {< y >}  {< z >} x≤y x≤z =
-    X .∧-isMeet .IsMeet.⟨_,_⟩ x≤y x≤z
+  L X .∧-isMeet .IsMeet.⟨_,_⟩ {< x >}  {< y >}  {< z >} x≤y x≤z = X .∧-isMeet .IsMeet.⟨_,_⟩ x≤y x≤z
   L X .⊤-isTop .IsTop.≤-top {bottom} = tt
   L X .⊤-isTop .IsTop.≤-top {< x >} = X .⊤-isTop .IsTop.≤-top
 
@@ -380,8 +370,7 @@ module _ where
   L-map f .∧-preserving {< x >} {< x₁ >} = f .∧-preserving
   L-map f .⊤-preserving = f .⊤-preserving
 
-  L-strength : ∀ {A B}{X : MeetSemilattice A}{Y : MeetSemilattice B} →
-               (X ⊕ L Y) => L (X ⊕ Y)
+  L-strength : ∀ {A B}{X : MeetSemilattice A}{Y : MeetSemilattice B} → (X ⊕ L Y) => L (X ⊕ Y)
   L-strength .func .fun (x , bottom) = bottom
   L-strength .func .fun (x , < y >) = < x , y >
   L-strength .func .mono {x₁ , bottom} {x₂ , bottom} (x₁≤x₂ , tt) = tt
@@ -391,3 +380,23 @@ module _ where
   L-strength .∧-preserving {x , < x₁ >} {x' , bottom} = tt
   L-strength {A}{B} .∧-preserving {x , < x₁ >} {x' , < x₂ >} = A .≤-refl , B .≤-refl
   L-strength {A}{B} .⊤-preserving = A .≤-refl , B .≤-refl
+
+  L-strength-natural : ∀ {A₁ A₂ B₁ B₂}
+                       {X₁ : MeetSemilattice A₁} {X₂ : MeetSemilattice A₂}
+                       {Y₁ : MeetSemilattice B₁} {Y₂ : MeetSemilattice B₂}
+                       (f : X₁ => X₂) (g : Y₁ => Y₂) →
+                       (L-map ⟨ f ∘ project₁ , g ∘ project₂ ⟩ ∘ L-strength {X = X₁} {Y = Y₁}) ≃m
+                       (L-strength {X = X₂} {Y = Y₂} ∘ ⟨ f ∘ project₁ , L-map g ∘ project₂ ⟩)
+  L-strength-natural f g .eqfunc .eqfun (x , bottom) = tt , tt
+  L-strength-natural {A₂ = A₂} {B₂ = B₂} f g .eqfunc .eqfun (x , < y >) = (A₂ × B₂) .≃-refl
+
+  L-strength-p₂ : ∀ {A B}{X : MeetSemilattice A}{Y : MeetSemilattice B} →
+                  (L-map project₂ ∘ L-strength {X = X} {Y = Y}) ≃m project₂
+  L-strength-p₂ .eqfunc .eqfun (x , bottom) = tt , tt
+  L-strength-p₂ {B = B} .eqfunc .eqfun (x , < y >) = B .≃-refl
+
+  L-strength-assoc : ∀ {A B}{X : MeetSemilattice A}{Y : MeetSemilattice B} →
+                     (L-strength {X = X} {Y = X ⊕ Y} ∘ ⟨ project₁ , L-strength {X = X} {Y = Y} ⟩) ≃m
+                     (L-map ⟨ project₁ , id ⟩ ∘ L-strength {X = X} {Y = Y})
+  L-strength-assoc .eqfunc .eqfun (x , bottom) = tt , tt
+  L-strength-assoc {A} {B} .eqfunc .eqfun (x , < y >) = (A × (A × B)) .≃-refl

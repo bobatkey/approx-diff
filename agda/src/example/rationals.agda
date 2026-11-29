@@ -16,6 +16,7 @@ import semiring-Q
 open import Level using (lift; 0ℓ) public
 open import Data.Unit renaming (tt to ·) using () public
 open import Data.Product using (_,_) public
+open import Data.Sum using (inj₁; inj₂) public
 open import Relation.Binary.PropositionalEquality using (_≡_; refl) public
 open import prop using (liftS) public
 open import Data.Rational using (ℚ; 0ℚ; 1ℚ) public
@@ -78,6 +79,9 @@ open import example.signature-interpretation SDSemiMod-ℚ.cat SDSemiMod-ℚ.pro
 module D = Deriv scalar scalar-cong
 open ho-model-sd-semimod.interp-sd semiring-Q.semiring Sig D.BaseInterp1 public
 open SDSemiMod-ℚ public using (conjugate)
+
+-- W-trees indexing the fibres of closed μ-types, for writing inputs.
+module T = Pm.Tree {n = 0} (λ ())
 
 open indexed-family._⇒f_ public
 open SemiMod-ℚ._⇒_ public

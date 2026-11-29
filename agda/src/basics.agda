@@ -2,6 +2,7 @@
 
 module basics where
 
+open import Data.Empty using () renaming (⊥ to Empty)
 open import Level using (_⊔_; suc)
 open import prop using (_∧_; _,_; proj₁; proj₂)
 open import prop-setoid using (IsEquivalence; Setoid; module ≈-Reasoning)
@@ -19,7 +20,6 @@ module _ {a} {A : Set a} where
       refl  : ∀ {x} → x ≤ x
       trans : ∀ {x y z} → x ≤ y → y ≤ z → x ≤ z
 
-    -- Derived equivalence relation
     _≃_ = SymmetricCore _≤_
 
     ≃-refl : ∀ {x} → x ≃ x
@@ -29,8 +29,7 @@ module _ {a} {A : Set a} where
     ≃-sym (x≤y , y≤x) = y≤x , x≤y
 
     ≃-trans : ∀ {x y z} → x ≃ y → y ≃ z → x ≃ z
-    ≃-trans (x≤y , y≤x) (y≤z , z≤y) =
-      (trans x≤y y≤z) , (trans z≤y y≤x)
+    ≃-trans (x≤y , y≤x) (y≤z , z≤y) = (trans x≤y y≤z) , (trans z≤y y≤x)
 
     isEquivalence : IsEquivalence _≃_
     isEquivalence .IsEquivalence.refl = ≃-refl
@@ -39,7 +38,6 @@ module _ {a} {A : Set a} where
 
     infix 4 _≃_
 
-    -- The opposite order
     opposite : IsPreorder (Op _≤_)
     opposite .refl = refl
     opposite .trans y≤x z≤y = trans z≤y y≤x
@@ -51,30 +49,17 @@ module ≤-Reasoning {o i} {A : Set o} {_≤_ : A → A → Prop i} (isPreorder 
   infixr 2 _≤⟨_⟩_ _≡⟨⟩_
   infix  4 _∎
 
-  begin_ : ∀ {x y : A}
-    → x ≤ y
-      -----
-    → x ≤ y
+  begin_ : ∀ {x y : A} → x ≤ y → x ≤ y
   begin x≤y  =  x≤y
 
-  _≡⟨⟩_ : ∀ (x : A) {y : A}
-    → x ≤ y
-      -----
-    → x ≤ y
+  _≡⟨⟩_ : ∀ (x : A) {y : A} → x ≤ y → x ≤ y
   x ≡⟨⟩ x≤y = x≤y
 
-  _≤⟨_⟩_ : ∀ (x : A) {y z : A}
-    → x ≤ y
-    → y ≤ z
-      -----
-    → x ≤ z
+  _≤⟨_⟩_ : ∀ (x : A) {y z : A} → x ≤ y → y ≤ z → x ≤ z
   x ≤⟨ x≤y ⟩ y≤z  =  isPreorder .trans x≤y y≤z
 
-  _∎ : ∀ (x : A)
-      -----
-    → x ≤ x
+  _∎ : ∀ (x : A) → x ≤ x
   x ∎  =  isPreorder .refl
-
 
 module _ {a b} {A : Set a} {_≤_ : A → A → Prop b} (≤-isPreorder : IsPreorder _≤_) where
 
@@ -93,12 +78,9 @@ module _ {a b} {A : Set a} {_≤_ : A → A → Prop b} (≤-isPreorder : IsPreo
       runit : ∀ {x} → x ∙ ε ≃ x
 
     cong : ∀ {x₁ y₁ x₂ y₂} → x₁ ≃ x₂ → y₁ ≃ y₂ → (x₁ ∙ y₁) ≃ (x₂ ∙ y₂)
-    cong eq₁ eq₂ =
-      mono (eq₁ .proj₁) (eq₂ .proj₁) ,
-      mono (eq₁ .proj₂) (eq₂ .proj₂)
+    cong eq₁ eq₂ = mono (eq₁ .proj₁) (eq₂ .proj₁) , mono (eq₁ .proj₂) (eq₂ .proj₂)
 
-    interchange : (∀ {x y} → (x ∙ y) ≤ (y ∙ x)) →
-                  ∀ {w x y z} → ((w ∙ x) ∙ (y ∙ z)) ≃ ((w ∙ y) ∙ (x ∙ z))
+    interchange : (∀ {x y} → (x ∙ y) ≤ (y ∙ x)) → ∀ {w x y z} → ((w ∙ x) ∙ (y ∙ z)) ≃ ((w ∙ y) ∙ (x ∙ z))
     interchange sym {w} {x} {y} {z} =
       begin
         (w ∙ x) ∙ (y ∙ z)
@@ -224,7 +206,6 @@ module _ {a b} {A : Set a} {_≤_ : A → A → Prop b} (≤-isPreorder : IsPreo
     field
       ≤-bottom : ∀ {x} → ⊥ ≤ x
 
-  -- Disjointness from a meet and a bottom.
   module Disjoint {_∧_ : A → A → A} {⊥ : A} (∧-isMeet : IsMeet _∧_) (⊥-isBottom : IsBottom ⊥) where
     open IsMeet ∧-isMeet
     open IsBottom ⊥-isBottom
@@ -239,7 +220,6 @@ module _ {a b} {A : Set a} {_≤_ : A → A → Prop b} (≤-isPreorder : IsPreo
     ⊥-# : ∀ {x} → ⊥ # x
     ⊥-# = π₁
 
-    -- The annihilator map y ↦ {z | z # y} preserves ≤ (is contravariant).
     #-mono : ∀ {x y} → x ≤ y → ∀ z → y # z → x # z
     #-mono x≤y z = trans (mono x≤y refl)
 
@@ -257,7 +237,6 @@ module _ {a b} {A : Set a} {_≤_ : A → A → Prop b} (≤-isPreorder : IsPreo
 
   ------------------------------------------------------------------------------
   -- residual implies distributivity of joins and the monoid
-  -- FIXME: don't assume symmetry and do the left and right ones separately
   module _ {_∙_ ε _-∙_ _∨_}
            (isMonoid : IsMonoid _∙_ ε)
            (∙-sym : ∀ {x y} → (x ∙ y) ≤ (y ∙ x))
@@ -267,8 +246,7 @@ module _ {a b} {A : Set a} {_≤_ : A → A → Prop b} (≤-isPreorder : IsPreo
     open IsJoin isJoin
 
     ∙-∨-distrib : ∀ {x y z} → (x ∙ (y ∨ z)) ≤ ((x ∙ y) ∨ (x ∙ z))
-    ∙-∨-distrib =
-      trans ∙-sym (lambda⁻¹ [ lambda (trans ∙-sym inl) , lambda (trans ∙-sym inr) ])
+    ∙-∨-distrib = trans ∙-sym (lambda⁻¹ [ lambda (trans ∙-sym inl) , lambda (trans ∙-sym inr) ])
 
   ------------------------------------------------------------------------------
   -- *-autonomous categories and all their structure
@@ -391,7 +369,6 @@ module _ {a b} {A : Set a} {_≤_ : A → A → Prop b} (≤-isPreorder : IsPreo
       nu       : ε ≤ (ε ⍮ ε)
       gu       : ε ≤ ι
 
-  -- If a monoid is commutative, then it is duoidal over itself
   module _ {_∙_ : A → A → A} {ε : A} (∙-isMonoid : IsMonoid _∙_ ε)
            (∙-comm : ∀ {x y} → (x ∙ y) ≤ (y ∙ x)) where
 
@@ -403,7 +380,6 @@ module _ {a b} {A : Set a} {_≤_ : A → A → Prop b} (≤-isPreorder : IsPreo
     selfDuoidal .IsDuoidal.nu = lunit .proj₂
     selfDuoidal .IsDuoidal.gu = refl
 
-  -- Every monotone operator is duoidal over meets
   module _ {_∙_ ε} (∙-isMonoid : IsMonoid _∙_ ε)
            {_∧_ ⊤} (∧-isMeet : IsMeet _∧_) (⊤-isTop : IsTop ⊤) where
 
@@ -417,7 +393,6 @@ module _ {a b} {A : Set a} {_≤_ : A → A → Prop b} (≤-isPreorder : IsPreo
     meetDuoidal .IsDuoidal.nu = ⟨ refl , refl ⟩
     meetDuoidal .IsDuoidal.gu = ≤-top
 
-  -- ... and under joins
   module _ {_∙_ ε} (∙-isMonoid : IsMonoid _∙_ ε)
            {_∨_ ⊥} (∨-isJoin : IsJoin _∨_) (⊥-isBottom : IsBottom ⊥) where
 

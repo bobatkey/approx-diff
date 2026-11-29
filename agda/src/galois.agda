@@ -49,13 +49,11 @@ record _⇒g_ (X Y : Obj) : Set where
     left : Y .carrier preorder.=> X .carrier
     left⊣right : ∀ {x y} → y Y.≤ (right .fun x) ⇔ (left .fun y) X.≤ x
 
-  -- right adjoint preserves meets
   right-∧ : X .meets =>M Y .meets
   right-∧ .func = right
   right-∧ .∧-preserving = left⊣right .proj₂ XM.⟨ left⊣right .proj₁ YM.π₁ ∧ left⊣right .proj₁ YM.π₂ ⟩
   right-∧ .⊤-preserving = left⊣right .proj₂ XM.≤-top
 
-  -- left adjoint preserves joins
   left-∨ : Y .joins =>J X .joins
   left-∨ .func = left
   left-∨ .∨-preserving = left⊣right .proj₁ YJ.[ left⊣right .proj₂ XJ.inl ∨ left⊣right .proj₂ XJ.inr ]
@@ -265,57 +263,6 @@ module _ where
   products .pair-p₁ f g .right-eq = meet-semilattice.pair-p₁ (right-∧ f) (right-∧ g) ._≃M_.eqfunc
   products .pair-p₂ f g .right-eq = meet-semilattice.pair-p₂ (right-∧ f) (right-∧ g) ._≃M_.eqfunc
   products .pair-ext f .right-eq = meet-semilattice.pair-ext (right-∧ f) ._≃M_.eqfunc
-
--- This category has a lifting monad
-module _ where
-
-  𝕃 : Obj → Obj
-  𝕃 X .carrier = L (X .carrier)
-  𝕃 X .meets = meet-semilattice.L (X .meets)
-  𝕃 X .joins = join-semilattice.L (X .joins)
-
-  𝕃-map : ∀ {X Y} → X ⇒g Y → 𝕃 X ⇒g 𝕃 Y
-  𝕃-map f .right = meet-semilattice.L-map (right-∧ f) ._=>M_.func
-  𝕃-map f .left = join-semilattice.L-map (left-∨ f) ._=>J_.func
-  𝕃-map f .left⊣right {bottom} {bottom} .proj₁ y≤Lfx = tt
-  𝕃-map f .left⊣right {< x >} {bottom} .proj₁ y≤Lfx = tt
-  𝕃-map f .left⊣right {< x >} {< y >} .proj₁ y≤Lfx = f .left⊣right .proj₁ y≤Lfx
-  𝕃-map f .left⊣right {bottom} {bottom} .proj₂ Lfy≤x = tt
-  𝕃-map f .left⊣right {< x >} {bottom} .proj₂ Lfy≤x = tt
-  𝕃-map f .left⊣right {< x >} {< y >} .proj₂ Lfy≤x = f .left⊣right .proj₂ Lfy≤x
-
-  𝕃-unit : ∀ {X} → X ⇒g 𝕃 X
-  𝕃-unit {X} .right = meet-semilattice.L-unit {X = X .meets} ._=>M_.func
-  𝕃-unit {X} .left = join-semilattice.L-counit {X = X .joins} ._=>J_.func
-  𝕃-unit {X} .left⊣right {x} {bottom} .proj₁ tt =
-    X .joins .JoinSemilattice.⊥-isBottom .IsBottom.≤-bottom
-  𝕃-unit .left⊣right {x} {< x₁ >} .proj₁ x₁≤x = x₁≤x
-  𝕃-unit .left⊣right {x} {bottom} .proj₂ x₁ = tt
-  𝕃-unit .left⊣right {x} {< x₁ >} .proj₂ x₁≤x = x₁≤x
-
-  𝕃-join : ∀ {X} → 𝕃 (𝕃 X) ⇒g 𝕃 X
-  𝕃-join {X} .right = meet-semilattice.L-join {X = X .meets} ._=>M_.func
-  𝕃-join {X} .left = join-semilattice.L-dup {X = X .joins} ._=>J_.func
-  𝕃-join .left⊣right {bottom} {bottom} .proj₁ e = tt
-  𝕃-join .left⊣right {< bottom >} {bottom} .proj₁ e = tt
-  𝕃-join .left⊣right {< < x > >} {bottom} .proj₁ e = tt
-  𝕃-join .left⊣right {< < x > >} {< x₁ >} .proj₁ e = e
-  𝕃-join .left⊣right {bottom} {bottom} .proj₂ e = tt
-  𝕃-join .left⊣right {< bottom >} {bottom} .proj₂ e = tt
-  𝕃-join .left⊣right {< < x > >} {bottom} .proj₂ e = tt
-  𝕃-join .left⊣right {< < x > >} {< x₁ >} .proj₂ e = e
-
-  𝕃-strength : ∀ {X Y} → (X ⊕ 𝕃 Y) ⇒g 𝕃 (X ⊕ Y)
-  𝕃-strength {X} {Y} .right = meet-semilattice.L-strength {X = X .meets} {Y .meets} ._=>M_.func
-  𝕃-strength {X} {Y} .left = join-semilattice.L-costrength {X = X .joins} {Y .joins} ._=>J_.func
-  𝕃-strength {X} .left⊣right {x , bottom} {bottom} .proj₁ e =
-    X .joins .JoinSemilattice.⊥-isBottom .IsBottom.≤-bottom , tt
-  𝕃-strength {X} .left⊣right {x , < x₁ >} {bottom} .proj₁ e =
-    X .joins .JoinSemilattice.⊥-isBottom .IsBottom.≤-bottom , tt
-  𝕃-strength .left⊣right {x , < x₂ >} {< x₁ >} .proj₁ e = e
-  𝕃-strength .left⊣right {x , bottom} {bottom} .proj₂ e = tt
-  𝕃-strength .left⊣right {x , < x₁ >} {bottom} .proj₂ e = tt
-  𝕃-strength .left⊣right {x , < x₁ >} {< x₂ >} .proj₂ e = e
 
 module _ where
 
