@@ -13,8 +13,11 @@
 \citestyle{acmauthoryear}
 \raggedbottom
 
-\usepackage[commandnameprefix=ifneeded,commentmarkup=footnote]{changes}
+% Final mode: figures shared with paper rendered without change markup
+\def\finalmode{}
+\usepackage[final,commandnameprefix=ifneeded,commentmarkup=footnote]{changes}
 \usepackage{changebar}
+\nochangebars
 \input{macros}
 
 \begin{document}
