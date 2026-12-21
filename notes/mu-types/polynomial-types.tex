@@ -1,11 +1,11 @@
 \section{Inductive types from polynomial endofunctors}
 \label{sec:polynomial-types}
 
-Types and their kinding are those of the paper (\figref{syntax}, \figref{kinding}); this
+Types and their kinding are those of the paper (\figref{syntax}, \figref{well-formed-types}); this
 section follows \citet{nunes2023}'s presentation, restricted to inductive types.
 
 \input{fig/syntax}
-\input{fig/kinding}
+\input{fig/well-formed-types}
 
 \subsection{Syntactic polynomials}
 \label{sec:polynomial-types:poly}
@@ -44,7 +44,7 @@ $\Delta$\replaced{, with $P \in \Poly_\Delta$ defined inductively by\ }{:}
 \noindent
 where $A$ ranges over objects of $\cat{C}$\deleted{ and $\alpha$ over the variables of $\Delta$}.
 Polynomials mirror these types, with constants in place of primitive
-types. Function space is absent because function types are closed (\figref{kinding}),
+types. Function space is absent because function types are closed (\figref{well-formed-types}),
 so a function type denotes a fixed object and \replaced{appears in\ }{enters} a polynomial as a constant. \replaced{Each $P \in \Poly_\Delta$ denotes a functor $\cat{C}^\Delta \to \cat{C}$, written $P(\delta)$
 at\ }{We identify each $P \in \Poly_\Delta$ with the functor $\cat{C}^\Delta \to \cat{C}$ it presents,
 writing $P(\delta)$ for its action on} a \emph{kinding environment} $\delta \in \cat{C}^\Delta$, an

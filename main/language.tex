@@ -20,8 +20,9 @@ judgments for terms are standard and shown in \figref{typing}, with the usual ru
 sums\Deleted{,} \Added{and} functions\Deleted{, and lists}.
 
 \begin{AddedBlock}
-Types are kinded over a context $\Delta = \alpha_1 : \kType, \ldots, \alpha_n : \kType$ by the rules in
-\figref{kinding}, and $\mu\alpha.\tau$ binds the type variable $\alpha$ in $\tau$. The rule for function types
+The rules in \figref{well-formed-types} define when a type is well-formed in a context
+$\Delta = \alpha_1, \ldots, \alpha_n$ of type variables. The type $\mu\alpha.\tau$ binds the type variable
+$\alpha$ in $\tau$. The rule for function types
 requires both components to be closed, so a type variable cannot occur under $\tyFun$. This restriction
 suffices for strict positivity of $\mu\alpha.\tau$. It is stronger than strict positivity, which forbids type
 variables only in the domain of a function type, but it needs no tracking of polarity. The types in a typing
@@ -34,7 +35,7 @@ $\tmNil = \tmRoll{(\tmInl{\tmUnit})}$ and $\tmCons{s}{t} = \tmRoll{(\tmInr{\tmPa
 \end{AddedBlock}
 
 \input{fig/syntax}
-\input{fig/kinding}
+\input{fig/well-formed-types}
 \input{fig/typing}
 
 \subsection{Semantics}
@@ -60,7 +61,7 @@ to the terminal object, and $\lambda$ and $\eval$ for currying and evaluation fo
 \begin{AddedBlock}
 A type with free type variables is interpreted relative to an environment $\delta$, an assignment of an object
 of $\cat{C}$ to each type variable. \figref{semantics:types} omits $\delta$ from the clauses for the other type
-formers, which pass it to their components unchanged, and a function type is closed. For a type $\tau$ kinded
+formers, which pass it to their components unchanged, and a function type is closed. For a type $\tau$ well-formed
 in $\Delta, \alpha$ and an environment $\delta$ for $\Delta$, write $F$ for the functor sending $X$ to
 $\sem{\tau}_{\delta[\alpha \mapsto X]}$, with its action on morphisms defined by induction on $\tau$. We assume
 that $F$ has an initial algebra, with carrier $\mu X.\,F(X)$ and algebra map

@@ -1,0 +1,68 @@
+\begin{figure}
+  \begin{mathpar}
+    \small
+    \addedFig{\inferrule*
+    {
+      \alpha \in \Delta
+    }
+    {
+      \Delta \vdash \alpha
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \rho \in \PrimTy
+    }
+    {
+      \Delta \vdash \rho
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \strut
+    }
+    {
+      \Delta \vdash \tyUnit
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \Delta \vdash \sigma
+      \\
+      \Delta \vdash \tau
+    }
+    {
+      \Delta \vdash \sigma \tySum \tau
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \Delta \vdash \sigma
+      \\
+      \Delta \vdash \tau
+    }
+    {
+      \Delta \vdash \sigma \tyProd \tau
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \emptyCxt \vdash \sigma
+      \\
+      \emptyCxt \vdash \tau
+    }
+    {
+      \Delta \vdash \sigma \tyFun \tau
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \Delta, \alpha \vdash \tau
+    }
+    {
+      \Delta \vdash \mu\alpha.\tau
+    }}
+  \end{mathpar}
+  \caption{\added{Well-formed types}}
+  \label{fig:well-formed-types}
+\end{figure}
