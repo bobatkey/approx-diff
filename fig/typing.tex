@@ -100,34 +100,32 @@
     {
       \Gamma \vdash \tmApp{s}{t}: \tau
     }
-%    \and
-%    \inferrule*
-%    {
-%      \Gamma \vdash t : \subst{\tau}{\mu \alpha.\tau}{\alpha}
-%    }
-%    {
-%      \Gamma \vdash \tmRoll{t}: \mu\alpha.\tau
-%    }
-%    \and
-%    \inferrule*
-%    {
-%      \Gamma \vdash s : \subst{\sigma}{\tau}{\alpha} \tyFun \tau
-%      \\
-%      \Gamma \vdash t : \mu\alpha.\sigma
-%    }
-%    {
-%      \Gamma \vdash \tmFold{s}{t} : \tau
-%    }
     \and
-    \inferrule*
+    \addedFig{\inferrule*
+    {
+      \Gamma \vdash t : \subst{\tau}{\mu\alpha.\tau}{\alpha}
+    }
+    {
+      \Gamma \vdash \tmRoll{t}: \mu\alpha.\tau
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \Gamma \vdash t : \mu\alpha.\tau
+      \\
+      \Gamma, x: \subst{\tau}{\sigma}{\alpha} \vdash s : \sigma
+    }
+    {
+      \Gamma \vdash \tmFoldWith{t}{x}{s} : \sigma
+    }}
+    \deletedRule{\inferrule*
     {
       \strut
     }
     {
       \Gamma \vdash \tmNil : \tyList\;\tau
-    }
-    \and
-    \inferrule*
+    }}
+    \deletedRule{\inferrule*
     {
       \Gamma \vdash s: \tau
       \\
@@ -135,9 +133,8 @@
     }
     {
       \Gamma \vdash \tmCons{s}{t} : \tyList\;\tau
-    }
-    \and
-    \inferrule*
+    }}
+    \deletedRule{\inferrule*
     {
       \Gamma \vdash s_1 : \tau
       \\
@@ -147,7 +144,7 @@
     }
     {
       \Gamma \vdash \tmFoldList{s_1}{s_2}{t} : \tau
-    }
+    }}
     % \and
     % \inferrule*
     % {

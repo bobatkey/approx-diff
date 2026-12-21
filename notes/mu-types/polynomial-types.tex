@@ -1,92 +1,56 @@
 \section{Inductive types from polynomial endofunctors}
 \label{sec:polynomial-types}
 
-This section follows \citet{nunes2023}'s presentation, restricted to inductive types. Types are kinded
-over a context $\Delta = \alpha_1 : \mathsf{type}, \ldots, \alpha_n : \mathsf{type}$, with $\mu\alpha.\tau$
-binding a type variable in its body. Strict positivity is enforced by the kinding rule for function space:
-both argument and result must be closed (kinded in the empty context), so type variables cannot occur under
-$\tyFun$. A type with free kinding-context variables thus acts as a \emph{schema}: $\mu\alpha.\,\tyUnit
-\tySum (\gamma \tyProd \alpha)$, kinded under $\gamma : \mathsf{type}$, becomes a particular list type by
-substituting a closed type for $\gamma$. As in \citet{nunes2023}, the term language has no $\Lambda\alpha.\,
-t$ or $t[\tau]$, so this is type-level parameterisation only, not parametric polymorphism.
-\figref{polynomial-types:syntax} gives the syntax of types and terms.
+Types and their kinding are those of the paper (\figref{syntax}, \figref{well-formed-types}); this
+section follows \citet{nunes2023}'s presentation, restricted to inductive types.
 
-\begin{figure}
-\[
-\begin{array}{rclr}
-   \Delta &::=& \cdot \mid \Delta, \alpha : \mathsf{type} & \text{(kinding contexts)} \\
-   \tau, \sigma &::=& \alpha \mid \tyUnit \mid \rho \mid \sigma \tySum \tau \mid \sigma \tyProd \tau \mid
-                      \sigma \tyFun \tau \mid \mu\alpha.\tau & \text{(types)} \\
-   t, s &::=& \cdots \mid \tmRoll{t} \mid \syn{fold}\,t\,\syn{with}\,x.s & \text{(terms)}
-\end{array}
-\]
-\caption{Syntax of polynomial types and terms}
-\label{fig:polynomial-types:syntax}
-\end{figure}
-
-\subsection{Kinding rules}
-\label{sec:polynomial-types:kinding}
-
-A type $\tau$ is \emph{well-kinded} in context $\Delta$, written $\Delta \vdash \tau : \mathsf{type}$, by
-the rules in \figref{polynomial-types:kinding}. The function-space rule requires both $\sigma$ and $\tau$ to
-be kinded in the empty context, so function types are closed; this rules out any occurrence of a type
-variable under $\tyFun$, which suffices for strict positivity of $\mu\alpha.\tau$. The restriction is
-strictly stronger than classical strict positivity (which forbids type variables only in the \emph{domain}
-of $\tyFun$): our rule also excludes them from the codomain, so types like $\mu\alpha.\,\gamma \tyFun \alpha$
-are ruled out even though they are strictly positive in $\alpha$. The trade-off is a rule that needs no
-polarity tracking.
-
-\begin{figure}
-\begin{mathpar}
-\inferrule*
-  {\alpha : \mathsf{type} \in \Delta}
-  {\Delta \vdash \alpha : \mathsf{type}}
-\and
-\inferrule*
-  { }
-  {\Delta \vdash \tyUnit : \mathsf{type}}
-\and
-\inferrule*
-  {\rho \in \PrimTy}
-  {\Delta \vdash \rho : \mathsf{type}}
-\and
-\inferrule*
-  {\Delta \vdash \sigma : \mathsf{type} \\ \Delta \vdash \tau : \mathsf{type}}
-  {\Delta \vdash \sigma \tyProd \tau : \mathsf{type}}
-\and
-\inferrule*
-  {\Delta \vdash \sigma : \mathsf{type} \\ \Delta \vdash \tau : \mathsf{type}}
-  {\Delta \vdash \sigma \tySum \tau : \mathsf{type}}
-\and
-\inferrule*
-  {\cdot \vdash \sigma : \mathsf{type} \\ \cdot \vdash \tau : \mathsf{type}}
-  {\Delta \vdash \sigma \tyFun \tau : \mathsf{type}}
-\and
-\inferrule*
-  {\Delta, \alpha : \mathsf{type} \vdash \tau : \mathsf{type}}
-  {\Delta \vdash \mu\alpha.\tau : \mathsf{type}}
-\end{mathpar}
-\caption{Kinding rules for types}
-\label{fig:polynomial-types:kinding}
-\end{figure}
+\input{fig/syntax}
+\input{fig/well-formed-types}
 
 \subsection{Syntactic polynomials}
 \label{sec:polynomial-types:poly}
 
 Let $\cat{C}$ be a category with finite products $(\times, \One)$ and finite coproducts
 $(\coprod, 0)$. The \emph{polynomials} over $\cat{C}$ are functor expressions in a kinding context
-$\Delta$:
-\[
-  P, Q \in \Poly_\Delta \;::=\; \const(A) \mid \alpha \mid P + Q \mid P \times Q \mid \mu\alpha.P
-\]
-where $A$ ranges over objects of $\cat{C}$ and $\alpha$ over the variables of $\Delta$.
-Polynomials mirror the types of \secref{polynomial-types:kinding}, with constants in place of primitive
-types. Function space is absent because function types are closed (\figref{polynomial-types:kinding}),
-so a function type denotes a fixed object and enters a polynomial as a constant. We identify each $P
-\in \Poly_\Delta$ with the functor $\cat{C}^\Delta \to \cat{C}$ it presents, writing $P(\delta)$ for
-its action on a \emph{kinding environment} $\delta \in \cat{C}^\Delta$, an assignment of an object to
-each variable of $\Delta$; the $\mu$ clause presupposes initial algebras, supplied as structure on
-$\cat{C}$ by \defref{polynomial-types:has-poly} below. Presenting functors by a syntax of signatures,
+$\Delta$, with $P \in \Poly_\Delta$ defined inductively by
+\begin{mathpar}
+\inferrule*
+  { \strut }
+  { \const(A) \in \Poly_\Delta }
+\and
+\inferrule*[right={$\alpha \in \Delta$}]
+  { \strut }
+  { \alpha \in \Poly_\Delta }
+\and
+\inferrule*
+  { P \in \Poly_\Delta \\ Q \in \Poly_\Delta }
+  { P + Q \in \Poly_\Delta }
+\and
+\inferrule*
+  { P \in \Poly_\Delta \\ Q \in \Poly_\Delta }
+  { P \times Q \in \Poly_\Delta }
+\and
+\inferrule*
+  { P \in \Poly_{\Delta, \alpha} }
+  { \mu\alpha.P \in \Poly_\Delta }
+\end{mathpar}
+\noindent
+where $A$ ranges over objects of $\cat{C}$.
+Polynomials mirror these types, with constants in place of primitive
+types. Function space is absent because function types are closed (\figref{well-formed-types}),
+so a function type denotes a fixed object and appears in a polynomial as a constant. Each $P \in \Poly_\Delta$ denotes a
+functor $\cat{C}^\Delta \to \cat{C}$, written $P(\delta)$ at a \emph{kinding environment} $\delta \in \cat{C}^\Delta$, an
+assignment of an object to each variable of $\Delta$, by recursion on $P$:
+\begin{align*}
+  \const(A)(\delta) &= A &
+  (P + Q)(\delta) &= P(\delta) + Q(\delta) &
+  (\mu\alpha.P)(\delta) &= \mu_{\alpha.P}(\delta) \\
+  \alpha(\delta) &= \delta(\alpha) &
+  (P \times Q)(\delta) &= P(\delta) \times Q(\delta)
+\end{align*}
+\noindent
+The $\mu$ clause presupposes initial algebras, supplied as structure on $\cat{C}$ by
+\defref{polynomial-types:has-poly} below. Presenting functors by a syntax of signatures,
 interpreted afterwards, is standard in the literature on containers and strictly positive types
 \citep{abbott2005}; \citet{gambino-kock} treat polynomial functors as a categorical subject in their
 own right.
@@ -191,9 +155,7 @@ substituting into $s$, and $\eta$ says $\syn{fold}\,t\,\syn{with}\,x.\syn{roll}\
 If $\cat{C}$ has finite products $(\times, 1)$ then $\Fam(\cat{C})$ has $\Poly$-types.
 \end{proposition}
 
-The proof builds the initial algebras directly, and runs to the end of the subsection; the
-definitions below supply its carrier and the fibres over it. Nested $\mu$s make the naive
-construction circular: when an inner binder's body mentions an outer binder,
+Nested $\mu$s make the naive construction circular: when an inner binder's body mentions an outer binder,
 the inner carrier must be instantiated at the outer carrier while the latter is still being defined.
 Following \citet{abbott2004} we instead construct the initial algebras of $P$ and of all its inner
 $\mu$-bodies simultaneously, as a single family of trees indexed by sorts.
@@ -201,16 +163,10 @@ $\mu$-bodies simultaneously, as a single family of trees indexed by sorts.
 The construction separates into two layers, and the first uses index data only. The separation
 is possible because $\Fam(\cat{C})$ is the free coproduct completion of $\cat{C}$, so an object is a
 set-indexed collection of $\cat{C}$-objects and nothing more. Write $|A|$ for the
-index set of a $\Fam(\cat{C})$-object $A$.
-
-\begin{definition}[Index erasure]
-\label{def:polynomial-types:erasure}
-The \emph{index erasure} $|Q|$ of a polynomial $Q$ over $\Fam(\cat{C})$ replaces each constant
-$\const(X, \partial X)$ by $\const(X)$ and keeps the rest unchanged, giving a polynomial over
-$\Set$. The index erasure $|\delta|$ of a kinding
-environment $\delta \in \Fam(\cat{C})^\Delta$ replaces each entry by its index set, giving $|\delta|
-\in \Set^\Delta$.
-\end{definition}
+index set of a $\Fam(\cat{C})$-object $A$. The \emph{index erasure} $|Q|$ of a polynomial replaces
+each constant $\const(X, \partial X)$ by the constant on its index set $X$ and fixes the variable,
+sum, product and $\mu$ structure. The erasure $|\delta|$ of a kinding environment replaces each entry
+by its index set.
 
 The sorts and trees below are defined over $|Q|$ and $|\delta|$, so they make no reference to
 $\cat{C}$. The fibres form the second layer, assigning to each tree an object of $\cat{C}$. Two
@@ -219,55 +175,53 @@ same sorts and trees.
 
 \begin{definition}[Sort]
 \label{def:polynomial-types:sort}
-A \emph{sort} $\sigma = (\alpha.R, \rho)$ over $\Delta$ is a pair of an \emph{abstraction}
-$\alpha.R$, an index-erased polynomial $R$ with a distinguished \emph{recursion variable} $\alpha$,
-and an \emph{assignment} $\rho$ taking each other free variable of $R$ to a parameter in $\Delta$ or
-another sort.
+A \emph{sort} over $\Delta$ is a pair $(R, \rho)$ of an index-erased $\mu$-body $R$, that is a
+$\mu$-body whose constants are index sets, and an \emph{assignment} $\rho$ taking each free
+variable to either a parameter in $\Delta$ or another sort. The collection of sorts is inductively
+generated; those of $P$ are the sorts reachable from $|P|$.
 \end{definition}
-
-Since an assignment may send a variable to another sort, this definition is inductive.
 
 \begin{definition}[Trees of a sort]
 \label{def:polynomial-types:trees}
-Work over the erased environment $|\delta|$. For each sort $(\alpha.R, \rho)$ the set
-$W_{(\alpha.R,\rho)}$ of \emph{trees of sort $(\alpha.R, \rho)$}, and for each index-erased
-polynomial $R'$ with an assignment $\rho'$ of its variables the set of \emph{$R'$-trees}, are
-defined by a single simultaneous induction \citep{abbott2004}:
+Work over the erased environment $|\delta|$. For each sort $(R, \rho)$ the set $W_{(R,\rho)}$ of
+\emph{trees of sort $(R, \rho)$}, and for each index-erased polynomial $R'$ with an assignment $\rho'$
+of its variables the set of \emph{$R'$-trees}, are defined by a single simultaneous induction
+\citep{abbott2004}:
 \begin{itemize}
-\item a tree of sort $(\alpha.R, \rho)$ is an $R$-tree, the recursion variable $\alpha$ assigned the
-  sort $(\alpha.R, \rho)$ itself;
+\item a tree of sort $(R, \rho)$ is an $R$-tree, the bound variable $\alpha$ assigned the sort
+  $(R, \rho)$ itself;
 \item a $\const X$-tree is an element of $X$;
 \item a $\beta$-tree is an element of $|\delta|(\rho'(\beta))$ if $\rho'(\beta)$ is a parameter, and a
   tree of sort $\rho'(\beta)$ otherwise;
 \item a $(R_1 + R_2)$-tree is an $R_1$-tree or an $R_2$-tree, tagged with the summand;
 \item a $(R_1 \times R_2)$-tree is a pair of an $R_1$-tree and an $R_2$-tree;
-\item a $\mu\beta.R'$-tree is a tree of sort $(\beta.R', \rho')$.
+\item a $\mu\beta.R'$-tree is a tree of sort $(R', \rho')$.
 \end{itemize}
 \end{definition}
 
 \begin{definition}[Decoration]
 \label{def:polynomial-types:decoration}
-A \emph{decoration} of a sort $(\alpha.R, \rho)$ is a polynomial $Q$ over $\Fam(\cat{C})$ with $|Q| =
-R$, together with a decoration of each sort in the range of $\rho$. Decorations are data over the
-sorts, so the trees do not depend on them, and a decoration determines the sort it decorates. The
-root sort is decorated by $P$ itself, and a decoration induces decorations of the sorts reachable
-from its sort, each inner $\mu$-body decorating the sort it erases to.
+A \emph{decoration} of a sort $(R, \rho)$ is a $\mu$-body $Q$ with $|Q| = R$, together with a
+decoration of each sort in the range of $\rho$. Decorations are data over the sorts, so the trees do
+not depend on them, and a decoration determines the sort it decorates. The root sort $(|P|, \rho_0)$
+is decorated by $P$ itself, and a decoration induces decorations of the sorts reachable from its
+sort, each inner $\mu$-body decorating the sort it erases to.
 \end{definition}
 
 \begin{definition}[Fibres]
 \label{def:polynomial-types:fibres}
-For a decorated sort $\sigma$, the \emph{fibre} $\partial W_\sigma(t) \in \cat{C}$ of a tree $t \in
-W_\sigma$ recovers the erased objects, by structural recursion on $t$:
+For a decorated sort $s$, the \emph{fibre} $\partial W_s(t) \in \cat{C}$ of a tree $t \in W_s$
+recovers the erased objects, by structural recursion on $t$:
 \begin{itemize}
-\item the fibre of a tree of sort $(\alpha.R, \rho)$ is the fibre of the underlying $R$-tree;
+\item the fibre of a tree of sort $(R, \rho)$ is the fibre of the underlying $R$-tree;
 \item the fibre of a $\const X$-tree $x$ is $\partial X_x$, where $\const(X, \partial X)$ is the
   constant supplied by the decoration;
 \item the fibre of a $\beta$-tree is the corresponding fibre of $\delta(\rho'(\beta))$ if
   $\rho'(\beta)$ is a parameter, and the fibre of the tree of sort $\rho'(\beta)$ otherwise;
 \item the fibre of a $(R_1 + R_2)$-tree is the fibre of the underlying $R_i$-tree;
 \item the fibre of a $(R_1 \times R_2)$-tree is the product of the fibres of its components;
-\item the fibre of a $\mu\beta.R'$-tree is the fibre of the underlying tree of sort $(\beta.R',
-  \rho')$, decorated by the corresponding $\mu$-body of the decoration.
+\item the fibre of a $\mu\beta.R'$-tree is the fibre of the underlying tree of sort $(R', \rho')$,
+  decorated by the corresponding $\mu$-body of the decoration.
 \end{itemize}
 \end{definition}
 
@@ -279,10 +233,10 @@ The inner body mentions the outer variable $\alpha$, so
 the naive construction is circular, because the list carrier must be instantiated at $\mu_{\alpha.P}$
 while the latter is still being defined. $P$ has two sorts (\defref{polynomial-types:sort}),
 \[
-  s_0 = \bigl(\alpha.(|A| \times \mu\beta.(1 + \alpha \times \beta)),\; \cdot\,\bigr) \qquad
-  s_1 = \bigl(\beta.(1 + \alpha \times \beta),\; \alpha \mapsto s_0\bigr)
+  s_0 = \bigl(|A| \times \mu\beta.(1 + \alpha \times \beta),\; \cdot\,\bigr) \qquad
+  s_1 = \bigl(1 + \alpha \times \beta,\; \alpha \mapsto s_0\bigr)
 \]
-the root sort and the sort of the inner $\mu$-body. Each sort's own recursion variable ($\alpha$
+the root sort and the sort of the inner $\mu$-body. Each sort's own bound variable ($\alpha$
 in $s_0$, $\beta$ in $s_1$) refers to that sort itself; the entry $\alpha \mapsto s_0$ of $s_1$
 records symbolically that the inner body uses the outer binder, with no need for the outer carrier
 to exist yet. By \defref{polynomial-types:trees}, a tree of sort $s_0$ is an element of $|A|$ paired
@@ -307,10 +261,9 @@ the product of its label fibres; the algebra map builds a tree from a label and 
 fibres it is the identity, both sides being the same node-wise product.
 
 \begin{proof}[Proof of \propref{polynomial-types:fam-has-poly}]
-Take $\mu_{\alpha.P}(\delta) = (W_{s_0}, \partial W_{s_0})$, the family at the root sort $s_0 =
-(\alpha.|P|, \rho_0)$ decorated by $P$, where $\rho_0$ takes the free variables of $P$ to the
-parameters $\Delta$. The sorts arising are those reachable from $s_0$, following the sort assigned at
-each nested $\mu$.
+Take $\mu_{\alpha.P}(\delta) = (W_{s_0}, \partial W_{s_0})$, the family at the root sort $s_0 = (|P|,
+\rho_0)$ decorated by $P$, where $\rho_0$ takes the free variables of $P$ to the parameters
+$\Delta$.
 
 For the algebra map $\inMap : P(\delta[\alpha \mapsto \mu_{\alpha.P}(\delta)]) \to
 \mu_{\alpha.P}(\delta)$, compute the domain by induction on $P$. An element of its index set is the
@@ -330,8 +283,8 @@ $\inMap : \bigl(x_0,\ [\,T_1,\ T_2\,]\bigr) \;\longmapsto\;$
 \noindent
 with the triangles standing for the subtrees $T_1$ and $T_2$. On fibres $\inMap$ is the identity,
 because \defref{polynomial-types:fibres} computes the fibre of the new tree by the same product
-structure that the action of $P$ computes on the arguments; in the example, both sides are the same
-node-wise product of label fibres.
+structure that the action of $P$ computes on the arguments; in the example, both sides are the same node-wise
+product of label fibres.
 
 For an algebra $a : \Gamma \times P(\delta[\alpha \mapsto Y]) \to Y$, the catamorphism
 $\cata{a} : \Gamma \times \mu_{\alpha.P}(\delta) \to Y$ is defined by structural recursion over
@@ -343,11 +296,11 @@ example, on index sets,
 \]
 \noindent
 In general, the root is decomposed into its arguments, the recursion is applied to each
-$s_0$-subtree, and $a$ combines the results. At an inner sort the recursion translates its trees from
-the environment $\delta$ to the environment $\delta[\alpha \mapsto Y]$ by the strong action,
-replacing each $s_0$-subtree by its folded value and leaving the surrounding structure intact (the
-list over $Y$ in the equation above), so that the translated arguments land in the domain of $a$. The
-same recursion is performed on fibres.
+$s_0$-subtree, and $a$ combines the results. The recursion at an inner sort translates its trees from
+the environment $\delta$ to the environment $\delta[\alpha \mapsto Y]$, replacing each
+$s_0$-subtree by its folded value and leaving the surrounding structure intact (the list over $Y$
+in the equation above), so that the translated arguments land in the domain of $a$. The same recursion is
+performed on fibres.
 
 The law $\beta$ is the unfolded initiality square of \defref{polynomial-types:has-poly},
 taken at the concrete carriers. The upper path forms the tree with the arguments as its immediate
@@ -419,3 +372,5 @@ The strong action makes each $P$ the morphism part of a functor $(\cat{C}_\Gamma
 $\prodM{\pi_1}{g \circ \pi_2}$. For a $\mu$-subexpression the functoriality that fusion assumes of
 $F$ is the functoriality being proved, at the inner binder; the two are established together by
 induction on the polynomial expression.
+
+

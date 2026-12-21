@@ -47,9 +47,11 @@ that setting.
 
 \paragraph{Shape Approximation}
 
-Lists are the only recursive datatype in our source language, so supporting general inductive and
-coinductive types is important future work, perhaps adapting \posscite{nunes2023} automatic differentiation
-for $\mu\nu$-polynomial functors. Richer datatypes bring the question of \emph{shape approximation}:
+\Replaced{Our source language has inductive types but not coinductive types, so supporting}{Lists are
+the only recursive datatype in our source language, so supporting general inductive and} coinductive types is
+important future work, perhaps adapting \posscite{nunes2023} \Replaced{treatment of terminal coalgebras of
+$\mu\nu$-polynomials}{automatic differentiation for $\mu\nu$-polynomial functors}. \Replaced{Inductive types already raise}{Richer datatypes bring} the
+question of \emph{shape approximation}:
 approximating not only the values at the positions of a structure but the structure itself, such as the
 length of a list or the depth of a tree. Shape approximation features in earlier work on Galois
 slicing~\cite{perera12a,perera16d,ricciotti17}, whose approximation lattices represent partially erased data,

@@ -6,7 +6,7 @@
 --
 -- Parameterised over the glued category and the embedding rather than the
 -- data they are built from, so checking this file does not rebuild the
--- interpretation; gf-preserves-mu-instance supplies the pieces.
+-- interpretation; language-conservativity supplies the pieces.
 
 open import Level using (Level; 0ℓ)
 open import Data.Nat using () renaming (suc to sucℕ; _+_ to _+ℕ_)
@@ -28,13 +28,13 @@ open import Relation.Binary.PropositionalEquality
   renaming (refl to ≡-refl; sym to ≡-sym; trans to ≡-trans; subst to ≡-subst)
 import fam-mu-types
 import fam-mu-realisation
-import gf-preserves-mu.constant-free
-import gf-preserves-mu.fibrewise
+import conservativity-mu.constant-free
+import conservativity-mu.fibrewise
 
 open Functor
 open Colimit
 
-module gf-preserves-mu
+module conservativity-mu
   {o o' m' e' : Level}
   (𝒞 : Category o 0ℓ 0ℓ)
   (𝒞-terminal : HasTerminal 𝒞)
@@ -60,15 +60,15 @@ module gf-preserves-mu
 
   private
     module Glued = Category Gl
-    module Sk  = gf-preserves-mu.constant-free 0ℓ 0ℓ 𝒞-terminal 𝒞-products
-    module SkGl = gf-preserves-mu.constant-free 0ℓ 0ℓ GlT GlP
+    module Sk  = conservativity-mu.constant-free 0ℓ 0ℓ 𝒞-terminal 𝒞-products
+    module SkGl = conservativity-mu.constant-free 0ℓ 0ℓ GlT GlP
     module FMc = fam-mu-types 0ℓ 0ℓ 𝒞-terminal 𝒞-products
     module RGl = fam-mu-realisation 0ℓ 0ℓ GDC GlT GlP GlE GlSC
     module FMg = RGl.FM
     module Singletons = fam.Singletons 0ℓ 0ℓ {𝒞}
     module Gld = indexed-coproducts.derive GDC
     module FamGl = FMg.Fam𝒞
-    module Fibrewise = gf-preserves-mu.fibrewise 0ℓ 0ℓ 𝒞-terminal 𝒞-products GlT GlP GF GF-preserve-products
+    module Fibrewise = conservativity-mu.fibrewise 0ℓ 0ℓ 𝒞-terminal 𝒞-products GlT GlP GF GF-preserve-products
   open RGl using (realise; η)
 
   module Fam⟨𝒞⟩ = fam.CategoryOfFamilies 0ℓ 0ℓ 𝒞

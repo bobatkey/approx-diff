@@ -22,22 +22,26 @@ supplementary material).
 
 \begin{theorem}[\citet{fiore-simpson99}]
   \label{thm:glr-definability}
-  Let $\cat{C}$ be an extensive bicartesian category, $\cat{D}$ be a
-  bicartesian closed category, and $F : \cat{C} \to \cat{D}$ a functor
-  preserving finite products and coproducts. Then there is a category
+  Let $\cat{C}$ be an extensive \Replaced{category with finite products and all coproducts}{bicartesian
+  category}, $\cat{D}$ be a \Replaced{Cartesian}{bicartesian} closed category \Added{with all coproducts}, and
+  $F : \cat{C} \to \cat{D}$ a functor preserving finite products and \Added{all} coproducts. Then there is a category
   $\GLR(F)$ and functors $p : \GLR(F) \to \cat{D}$ and
   $\hat{F} : \cat{C} \to \GLR(F)$, such that:
   \begin{enumerate}
-  \item $\GLR(\cat{D},F)$ is bicartesian closed;
+  \item $\GLR(\cat{D},F)$ is \Replaced{Cartesian closed and has all coproducts}{bicartesian closed};
   \item $F = p \circ \hat{F} : \cat{C} \to \cat{D}$;
-  \item The functor $p$ strictly preserves the bicartesian closed structure; and
-  \item The functor $\hat{F}$ is full and preserves the bicartesian structure.
+  \item The functor $p$ strictly preserves \Replaced{finite products, exponentials and all
+    coproducts;}{the bicartesian closed structure; and}
+  \item The functor $\hat{F}$ is full and preserves \Replaced{finite products and all coproducts; and}{the
+    bicartesian structure.}
+  \item \label{item:glr-definability:mu} \Added{$\GLR(F)$ has $\mu$-polynomials, and $\hat{F}$ preserves $\mu$-polynomials when $\cat{C}$ is
+    a category of families.}
   \end{enumerate}
 \end{theorem}
 
 \begin{remark}
   Compared to the exact result stated at the end of
-  \citet{fiore-simpson99}'s paper, we have made two modifications,
+  \citet{fiore-simpson99}'s paper, we have made \Replaced{three}{two} modifications,
   justified by our Agda proof. First, we generalise to the case where
   $\cat{C}$ is not Cartesian closed, and the functor $F$ does not
   preserve exponentials. Examination of the proof reveals that if this
@@ -47,6 +51,8 @@ supplementary material).
   Grothendieck sheaves on this category. We use Agda's universe
   hierarchy to simply construct ``large'' sheaves at the the
   appropriate universe level.
+  \Added{Third, inductive types require all coproducts, where Fiore and Simpson assume only finite
+  coproducts.}
 \end{remark}
 
 We use \thmref{glr-definability} to show that the
@@ -73,7 +79,9 @@ not interfere.
   that is the identity in the first component and projects out the
   underlying function in the second. By
   \lemref{pi1-preserve-products-and-coproducts}, this functor
-  preserves products and coproducts. For each
+  preserves products and coproducts. \Added{The category $\Fam(\SemiMod(S))$ is extensive and has all coproducts by
+  \propref{fam-coproducts}. By part (\ref{item:glr-definability:mu}) of \thmref{glr-definability}, the functor $\hat{F}$ preserves
+  $\mu$-polynomials, so \lemref{first-order-agreement-types} applies to $\hat{F}$.} For each
   $\Gamma \vdash M : \tau$, we obtain a $g$ such that
   $g = \sem{\Gamma \vdash M : \tau}_{\Fam(\SemiMod(S))}$ and
   $\pi_1(g) = \sem{\Gamma \vdash M : \tau}_\Set$. Substituting $g$

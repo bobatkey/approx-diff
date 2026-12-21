@@ -1,6 +1,6 @@
 {-# OPTIONS --postfix-projections --prop --safe #-}
 
--- Apply gf-preserves-mu at the interpretation instance: build the higher-order
+-- Apply conservativity-mu at the interpretation instance: build the higher-order
 -- interpretation once, feed its glueing data to the proof, and discharge the
 -- recursive-types definability theorem.
 
@@ -11,12 +11,12 @@ open import functor using (Functor; HasLimitCones)
 open import prop using (∃; ∃ₛ; Prf)
 open import finite-product-functor using (preserve-chosen-products; preserve-chosen-terminal)
 open import signature using (Signature)
-import gf-preserves-mu
+import conservativity-mu
 import ho-model
 
 open Functor
 
-module gf-preserves-mu-instance
+module language-conservativity
   {o : Level}
   (𝒞 : Category o 0ℓ 0ℓ)
   (𝒞-terminal : HasTerminal 𝒞)
@@ -39,7 +39,7 @@ module gf-preserves-mu-instance
                𝒟-terminal 𝒟-biproducts F F-preserve-terminal F-preserve-products F-faithful F-def
   open I.Conservativity
 
-  module GFM = gf-preserves-mu 𝒞 𝒞-terminal 𝒞-products
+  module GFM = conservativity-mu 𝒞 𝒞-terminal 𝒞-products
                  Gl.cat GlPE.terminal GlPE.products GlPE.exponentials GlSC GDC
                  GF GF-preserve-products GF-preserve-coproducts-indexed Gl-Mu Gl-Mu-obj
 

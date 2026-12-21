@@ -23,6 +23,8 @@
 % No strikethrough: ulem's \sout is neither line-breakable nor metric-neutral.
 \colorlet{deletedgray}{gray!70}
 \setdeletedmarkup{\textcolor{deletedgray}{#1}}
+\definecolor{addedgreen}{RGB}{0,160,0}
+\setaddedmarkup{\textcolor{addedgreen}{#1}}
 % Capitalised variants add a margin changebar; use the lowercase forms inside
 % figures or math, where changebar spans misbehave. \leavevmode commits a run-in
 % heading in the default colour before the markup colour starts.
@@ -36,7 +38,12 @@
 \newenvironment{DeletedBlock}{\par\cbstart\color{deletedgray}}{\cbend\par}
 % Added display material (tables, figures) that cannot live inside \Added: alignment
 % and rule material is fragile inside the changes package's argument.
-\newenvironment{AddedBlock}{\par\cbstart\color{blue}}{\cbend\par}
+\newenvironment{AddedBlock}{\par\cbstart\color{addedgreen}}{\cbend\par}
+% Added or deleted material in a figure, without a changebar; a deleted inference rule or
+% alignment row brings its separator
+\newcommand{\addedFig}[1]{{\color{addedgreen}#1}}
+\newcommand{\deletedRule}[1]{\and{\color{deletedgray}#1}}
+\newcommand{\deletedRow}[1]{\\#1}
 % Final mode bypasses the changes package: its \IfIsEmpty test expands the
 % replacement text, and any macro with #1 in its body then causes a runaway \iffalse.
 \ifdefined\finalmode
@@ -48,6 +55,9 @@
   \renewcommand{\replaced}[3][]{#2}%
   \renewenvironment{DeletedBlock}{\setbox0\vbox\bgroup}{\egroup}%
   \renewenvironment{AddedBlock}{\par}{\par}%
+  \renewcommand{\addedFig}[1]{#1}%
+  \renewcommand{\deletedRule}[1]{}%
+  \renewcommand{\deletedRow}[1]{}%
 \fi
 
 \newenvironment{salign*}
@@ -89,6 +99,7 @@
 \newcommand*{\tmCons}[2]{\syn{cons}\;#1\;#2}
 \newcommand*{\tmFold}[2]{\syn{fold}\;#1\;#2}
 \newcommand*{\tmFoldList}[3]{\syn{fold}\;#1\;#2\;#3}
+\newcommand*{\tmFoldWith}[3]{\syn{fold}\;#1\;\syn{with}\;#2.#3}
 \newcommand*{\tmFst}[1]{\syn{fst}\;#1}
 \newcommand*{\tmFun}[2]{\lambda#1.#2}
 \newcommand*{\tmInl}[1]{\syn{inl}\;#1}
@@ -202,6 +213,7 @@
 \newcommand*{\SemiMod}{\namedcat{SemiMod}}
 \newcommand*{\SDSemiMod}{\namedcat{SDSemiMod}}
 \newcommand*{\conj}[1]{#1^{\dagger}}
+\newcommand*{\tyPoly}[1]{\overline{#1}}
 \newcommand*{\LatGal}{\namedcat{LatGal}}
 \newcommand*{\CLatGal}{\namedcat{CLatGal}}
 \newcommand*{\demorgan}[1]{{#1}^{\circ}}

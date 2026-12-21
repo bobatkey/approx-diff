@@ -10,18 +10,23 @@ $\PrimOp^\rho_{\rho_1,\ldots,\rho_n}$ of primitive operations $\phi$ of arity $n
 \label{sec:language:syntax}
 
 The syntax is defined in \figref{syntax}. Types includes base types $\rho$ drawn from $\PrimTy$, along with
-standard type formers for sums, products, functions and lists% , plus a type constructor $\tyLift$ to allow
-% approximation points to be added explicitly, as discussed in \secref{models-of-total-gps}
-. Terms include
-variables, the usual introduction and elimination forms% , a monadic return and bind for lifted terms
-, and
-primitive operations $\phi$.
+standard type formers for sums, products\Deleted{,} \Added{and} functions\Replaced{, and inductive types
+$\mu\alpha.\tau$}{ and lists}. \Added{Because an inductive type $\mu\alpha.\tau$ binds the type variable $\alpha$ in its
+body $\tau$, a type is well-formed only relative to a context $\Delta = \alpha_1, \ldots, \alpha_n$ of type
+variables, as defined in \figref{well-formed-types}. Following \citet{nunes2023}, the rule for function types requires both components to be closed, so a type
+variable cannot occur under $\tyFun$ and every inductive type is strictly positive.}
 
-The language is intentionally minimal: it excludes general recursion, and general inductive or coinductive
-types, which we will consider in future work (\secref{conclusion}). Typing judgments for terms are standard
-and shown in \figref{typing}, with the usual rules for products, sums, functions, and lists.
+Terms include variables, the usual introduction and elimination forms, and primitive operations $\phi$.
+\Deleted{The language is intentionally minimal: it excludes general recursion, and general inductive or
+coinductive types, which we will consider in future work (\secref{conclusion}).} \Replaced{The typing judgment $\Gamma \vdash t : \tau$, defined in \figref{typing}, assigns a closed
+type $\tau$ to a term $t$ in a context $\Gamma$ of closed types. The rules for products, sums and functions are
+the usual ones. The two rules for inductive types give the constructor $\tmRoll{t}$ and the eliminator
+$\tmFoldWith{t}{x}{s}$.}{Typing judgments for terms are standard and shown in \figref{typing}, with the usual
+rules for products, sums, functions, and lists.} \Added{The language excludes general recursion and coinductive
+types, which we will consider in future work (\secref{conclusion}).}
 
 \input{fig/syntax}
+\input{fig/well-formed-types}
 \input{fig/typing}
 
 \subsection{Semantics}
@@ -35,7 +40,7 @@ $\cat{C}$, and to each primitive operation $\phi \in \PrimOp^\rho_{\rho_1,\ldots
 $\sem{\phi}_{\Op}: \sem{\rho_1}_{\PrimTy} \times \ldots \times \sem{\rho_n}_{\PrimTy} \to
 \sem{\rho}_{\PrimTy}$.
 
-Assuming that $\cat{C}$ is bicartesian closed and has a list object (\eqnref{lists}), then we can extend an
+Assuming that $\cat{C}$ is bicartesian closed and has \Replaced{$\mu$-polynomials (\defref{mu-polynomials})}{a list object (\eqnref{lists})}, then we can extend an
 interpretation of a signature $\Sigma$ to an interpretation of the whole language over
 $\Sigma$. \figref{semantics:types} and \figref{semantics:contexts} define the interpretation of types and
 contexts as objects of $\cat{C}$ respectively. Terms are interpreted as morphisms between the interpretations
@@ -43,23 +48,43 @@ of the context and type, as defined in \figref{semantics:terms}. We have used th
 projections, $\prodM{f}{g}$ for pairing, $\coprodM{f}{g}$ for (parameterised) copairing, $!_X$ for morphisms
 to the terminal object, and $\lambda$ and $\eval$ for currying and evaluation for exponentials.
 
+\begin{AddedBlock}
+The interpretation of types has two steps. A type $\tau$ well-formed in $\Delta$ is first translated into a
+polynomial $\tyPoly{\tau}$ over $\cat{C}$ in variables $\Delta$, with base types, the unit type and function
+types as constants. The interpretation $\sem{\tau}(\delta)$ of $\tau$ in an environment $\delta$ for $\Delta$
+is then the object denoted by $\tyPoly{\tau}$ in $\delta$ (\defref{mu-polynomials}). For a
+closed type $\tau$, we write $\sem{\tau}$ for the interpretation of $\tau$ in the empty environment. The
+clauses for $\syn{roll}$ and $\syn{fold}$ use the morphism $\inMap$ and the catamorphisms of
+\defref{mu-polynomials}.
+Substitution commutes with interpretation up to isomorphism, $\sem{\subst{\tau}{\sigma}{\alpha}} \cong
+\sem{\tau}([\alpha \mapsto \sem{\sigma}])$, and the clauses for $\syn{roll}$ and $\syn{fold}$ in
+\figref{semantics:terms} leave this isomorphism implicit.
+\end{AddedBlock}
+
 We have another interpretation $\sem{-}_{\mathit{fo}}$ of the
-first-order types (those constructed from primitive types, sums, unit
-and products) in any bicartesian category. Such interpretations are
-preserved by finite coproduct and coproduct preserving functors:
+first-order types (those constructed from primitive types, sums, unit\Replaced{, products and inductive
+types}{and products}) in any \Replaced{distributive}{bicartesian} category \Added{with $\mu$-polynomials}. \Added{A functor $F$
+between categories with $\mu$-polynomials \emph{preserves $\mu$-polynomials} if
+$F(\mu_{\alpha.P}(\delta)) \cong \mu_{\alpha.F(P)}(F \comp \delta)$ for every $P$ and $\delta$, where $F(P)$ is
+$P$ with $F$ applied to its constants. This is weaker than the notion of \citet[Definition~14]{nunes2023}, which
+also requires the algebra maps to be preserved.} \Replaced{The first-order interpretation is preserved by
+functors that preserve finite products, finite coproducts and $\mu$-polynomials}{Such interpretations are
+preserved by finite coproduct and coproduct preserving functors}:
 
 \begin{lemma}\label{lem:first-order-agreement-types}
-  If $\cat{C}$ and $\cat{D}$ are bicartesian and bicartesian closed categories with interpretations of the
-  signature $\Sigma$, $F : \cat{C} \to \cat{D}$ is a bicartesian functor, and
-  $F(\sem{\rho}_{\PrimTy}) \cong \sem{\rho}_{\PrimTy}$ for all $\rho$, then for all first-order types $\tau$,
-  $F(\sem{\tau}_{\mathit{fo}}) \cong \sem{\tau}$, and similar for contexts only containing first-order types.
+  \Replaced{Suppose $\cat{C}$ is a distributive category and $\cat{D}$ is a bicartesian closed category, both
+  with $\mu$-polynomials and}{If $\cat{C}$ and $\cat{D}$ are bicartesian and bicartesian closed categories with}
+  interpretations of the signature $\Sigma$\Replaced{. If}{,} $F : \cat{C} \to \cat{D}$ is a bicartesian functor
+  \Replaced{preserving $\mu$-polynomials}{,} and $F(\sem{\rho}_{\PrimTy}) \cong \sem{\rho}_{\PrimTy}$ for all
+  $\rho$, then \Deleted{for all first-order types $\tau$,} $F(\sem{\tau}_{\mathit{fo}}) \cong \sem{\tau}$
+  \Added{for all first-order types $\tau$}, and \Replaced{similarly}{similar} for contexts only containing first-order types.
 \end{lemma}
 
 \subsubsection{Interpretation in the Semimodule Model}
 \label{sec:language:gps-interpretation}
 
-Given the above, we can now interpret the language in any of the bicartesian closed categories with list
-objects we constructed in \secref{models-of-total-gps}. Specifically, we assume that we have an interpretation
+Given the above, we can now interpret the language in any of the bicartesian closed categories with \Replaced{$\mu$-polynomials}{list
+objects} we constructed in \secref{models-of-total-gps}. Specifically, we assume that we have an interpretation
 of our chosen signature in $\Fam(\SDSemiMod(S))$. Each base type is
 assigned a self-dual approximation object, and the first-order type formers preserve self-duality, so every
 first-order type denotes a self-dual semimodule. Signatures are
@@ -72,7 +97,7 @@ underlying function together with its forward derivative. In contrast to many ot
 analysis techniques, a single morphism is enough, because a linear map has a transpose for free. At first-order types, \lemref{first-order-agreement-types} identifies the
 interpretation with that of the first-order model $\Fam(\SDSemiMod(S))$, whose objects are self-dual, so the
 forward derivative is a morphism of $\Fam(\SDSemiMod(S))$ whose conjugate $\conj{f}$ is the backward map
-between the same semimodules. 
+between the same semimodules.
 
 % Given a model of $\Sigma$ in $\Fam(\LatGal)$, the category $\Fam(\MeetSLat \times \JoinSLat^\op)$ can
 % implement $\Sem$. It is bicartesian closed by \corref{mslat-jslat-bcc}, and can model $\tyList$ using infinite

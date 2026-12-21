@@ -212,6 +212,7 @@ The categories $\Fam(\cat{C})$ are the free coproduct completions of
 categories $\cat{C}$, so they have all coproducts:
 
 \begin{proposition}
+  \label{prop:fam-coproducts}
   For any $\cat{C}$, $\Fam(\cat{C})$ has all coproducts, which can be
   given on objects by:
   \begin{displaymath}
@@ -234,6 +235,7 @@ finite products:
   distribute.
 \end{proposition}
 
+\begin{DeletedBlock}
 Using the infinitary coproducts and finite products, we can construct
 a wide range of other useful semantic models of datatypes in
 $\Fam(\cat{C})$. For example, lists can be constructed as a coproduct
@@ -242,6 +244,70 @@ $\Fam(\cat{C})$. For example, lists can be constructed as a coproduct
   \List(X) = \coprod_{n \in \mathbb{N}} X^n
 \end{equation}
 where $X^0 = 1$ (the terminal object) and $X^{n+1} = X \times X^n$.
+\end{DeletedBlock}
+
+\begin{AddedBlock}
+The coproducts and finite products of $\Fam(\cat{C})$ suffice to interpret inductive types, in the following
+sense.
+
+\begin{definition}[Polynomials]
+  \label{def:polynomials}
+  Let $\cat{D}$ be a distributive category. The \emph{polynomials} over $\cat{D}$ in a set $\Delta$ of
+  variables are given by the grammar
+  \[
+    P, Q ::= A \mid \alpha \mid P + Q \mid P \times Q \mid \mu\alpha.P
+  \]
+  where $A$ is an object of $\cat{D}$, $\alpha, \beta \in \Delta$, and $\mu\alpha.P$ binds $\alpha$ in $P$.
+\end{definition}
+
+\begin{definition}[$\mu$-polynomials]
+  \label{def:mu-polynomials}
+  An \emph{environment} for $\Delta$ assigns an object of $\cat{D}$ to each variable in $\Delta$. A distributive
+  category $\cat{D}$ \emph{has $\mu$-polynomials} if it has the following for every polynomial $P$ in variables
+  $\Delta, \alpha$ and every environment $\delta$ for $\Delta$:
+  \begin{itemize}[leftmargin=*]
+  \item an object $\mu_{\alpha.P}(\delta)$;
+  \item a morphism $\inMap : P(\delta[\alpha \mapsto \mu_{\alpha.P}(\delta)]) \to \mu_{\alpha.P}(\delta)$;
+  \item for every $a : \Gamma \times P(\delta[\alpha \mapsto Y]) \to Y$, a unique \emph{catamorphism}
+    $\cata{a} : \Gamma \times \mu_{\alpha.P}(\delta) \to Y$ satisfying
+    \[
+      \cata{a} \comp (\id \times \inMap) = a \comp \prodM{\pi_1}{P_\Gamma(h)}
+    \]
+    where $h$ is the family with component $\cata{a}$ at $\alpha$ and component $\pi_2$ at each variable
+    $\beta$ in $\Delta$.
+  \end{itemize}
+  Here the object $P(\delta)$ denoted by a polynomial, and its action
+  $P_\Gamma(h) : \Gamma \times P(\delta) \to P(\delta')$ on a family $h$ of morphisms
+  $h_\beta : \Gamma \times \delta(\beta) \to \delta'(\beta)$ in a context $\Gamma$, are defined by
+  recursion on $P$:
+  \begin{align*}
+    A(\delta) &= A & A_\Gamma(h) &= \pi_2
+    \\
+    \beta(\delta) &= \delta(\beta) & \beta_\Gamma(h) &= h_\beta
+    \\
+    (P + Q)(\delta) &= P(\delta) + Q(\delta)
+    & (P + Q)_\Gamma(h) &= \coprodM{\inj_1 \comp P_\Gamma(h)}{\inj_2 \comp Q_\Gamma(h)}
+    \\
+    (P \times Q)(\delta) &= P(\delta) \times Q(\delta)
+    & (P \times Q)_\Gamma(h) &= \prodM{P_\Gamma(h) \comp (\id \times \pi_1)}{Q_\Gamma(h) \comp (\id \times \pi_2)}
+    \\
+    (\mu\alpha.P)(\delta) &= \mu_{\alpha.P}(\delta)
+    & (\mu\alpha.P)_\Gamma(h) &= \cata{\inMap \comp P_\Gamma(h[\alpha \mapsto \pi_2])}
+  \end{align*}
+\end{definition}
+
+\begin{proposition}
+  \label{prop:fam-initial-algebras}
+  If $\cat{C}$ has finite products, then $\Fam(\cat{C})$ has $\mu$-polynomials.
+\end{proposition}
+
+The index set of $\mu_{\alpha.P}(\delta)$ is the corresponding object in $\Set$ for the polynomial on index
+sets, a set of well-founded trees. Each of its fibres is a finite product of fibres of the constant objects
+of $P$ and of the objects in $\delta$. Objects with catamorphisms in a context are the strong datatypes of
+\citet{cockett-spencer92}. Taking $\Gamma$ to be the terminal object gives initial algebras in the usual
+sense. In the Cartesian closed categories of \citet[Definition~6]{nunes2023}, an initial algebra has
+catamorphisms in every context, so their $\mu\nu$-polynomials require only initial algebras.
+\end{AddedBlock}
 
 Our category of interest, $\Fam(\SDSemiMod(S))$ has coproducts
   and finite products, because $\SDSemiMod(S)$ has
