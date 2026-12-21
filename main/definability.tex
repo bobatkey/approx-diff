@@ -24,14 +24,14 @@ supplementary material).
   \label{thm:glr-definability}
   Let $\cat{C}$ be an extensive \Replaced{category with finite products and all coproducts}{bicartesian
   category}, $\cat{D}$ be a \Replaced{Cartesian}{bicartesian} closed category \Added{with all coproducts}, and
-  $F : \cat{C} \to \cat{D}$ a functor preserving finite products and coproducts. Then there is a category
+  $F : \cat{C} \to \cat{D}$ a functor preserving finite products and \Added{all} coproducts. Then there is a category
   $\GLR(F)$ and functors $p : \GLR(F) \to \cat{D}$ and
   $\hat{F} : \cat{C} \to \GLR(F)$, such that:
   \begin{enumerate}
   \item $\GLR(\cat{D},F)$ is \Replaced{Cartesian closed and has all coproducts}{bicartesian closed};
   \item $F = p \circ \hat{F} : \cat{C} \to \cat{D}$;
   \item The functor $p$ strictly preserves \Replaced{this}{the bicartesian closed} structure; \Deleted{and}
-  \item The functor $\hat{F}$ is full and preserves \Replaced{finite products and coproducts; and}{the
+  \item The functor $\hat{F}$ is full and preserves \Replaced{finite products and all coproducts; and}{the
     bicartesian structure.}
   \item \label{item:glr-definability:mu} \Added{$\GLR(F)$ has $\mu$-polynomials, and $\hat{F}$ preserves $\mu$-polynomials when $\cat{C}$ is
     a category of families.}
@@ -50,8 +50,8 @@ supplementary material).
   Grothendieck sheaves on this category. We use Agda's universe
   hierarchy to simply construct ``large'' sheaves at the the
   appropriate universe level.
-  \Added{Third, we assume all coproducts where Fiore and Simpson assume finite coproducts, because inductive
-  types need arbitrary coproducts.}
+  \Added{Third, inductive types require all coproducts, where Fiore and Simpson assume only finite
+  coproducts.}
 \end{remark}
 
 We use \thmref{glr-definability} to show that the
