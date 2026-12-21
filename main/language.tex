@@ -21,14 +21,13 @@ sums\Deleted{,} \Added{and} functions\Deleted{, and lists}.
 \begin{AddedBlock}
 The rules in \figref{well-formed-types} define when a type is well-formed in a context
 $\Delta = \alpha_1, \ldots, \alpha_n$ of type variables. The type $\mu\alpha.\tau$ binds the type variable
-$\alpha$ in $\tau$. The rule for function types, taken
-from \citet{nunes2023}, requires both components to be closed, so a type variable cannot occur under $\tyFun$. This restriction
+$\alpha$ in $\tau$. Following \citet{nunes2023}, the rule for
+function types requires both components to be closed, so a type variable cannot occur under $\tyFun$. This restriction
 suffices for strict positivity of $\mu\alpha.\tau$. It is stronger than strict positivity, which forbids type
 variables only in the domain of a function type, but it needs no tracking of polarity. The types in a typing
 context are closed. An element of $\mu\alpha.\tau$ is constructed by $\tmRoll{t}$ and consumed by
 $\tmFoldWith{t}{x}{s}$. The body $s$ of the fold computes a result of type $\sigma$ from the variable $x$ of
-type $\subst{\tau}{\sigma}{\alpha}$, which holds the results for the immediate subterms. Because the body is a
-term in an extended context instead of a function, the interpretation of a fold needs no exponentials. Lists
+type $\subst{\tau}{\sigma}{\alpha}$, which holds the results for the immediate subterms. Lists
 are the inductive type $\tyList\;\tau = \mu\alpha.\tyUnit \tySum (\tau \tyProd \alpha)$, with
 $\tmNil = \tmRoll{(\tmInl{\tmUnit})}$ and $\tmCons{s}{t} = \tmRoll{(\tmInr{\tmPair{s}{t}})}$.
 \end{AddedBlock}
