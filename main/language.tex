@@ -40,8 +40,7 @@ $\cat{C}$, and to each primitive operation $\phi \in \PrimOp^\rho_{\rho_1,\ldots
 $\sem{\phi}_{\Op}: \sem{\rho_1}_{\PrimTy} \times \ldots \times \sem{\rho_n}_{\PrimTy} \to
 \sem{\rho}_{\PrimTy}$.
 
-Assuming that $\cat{C}$ is bicartesian closed and has \Replaced{the initial algebras described
-below}{a list object (\eqnref{lists})}, then we can extend an
+Assuming that $\cat{C}$ is bicartesian closed and has \Replaced{$\mu$-polynomials (\defref{mu-polynomials})}{a list object (\eqnref{lists})}, then we can extend an
 interpretation of a signature $\Sigma$ to an interpretation of the whole language over
 $\Sigma$. \figref{semantics:types} and \figref{semantics:contexts} define the interpretation of types and
 contexts as objects of $\cat{C}$ respectively. Terms are interpreted as morphisms between the interpretations
@@ -70,14 +69,14 @@ Substitution commutes with interpretation up to isomorphism, $\sem{\subst{\tau}{
 
 We have another interpretation $\sem{-}_{\mathit{fo}}$ of the
 first-order types (those constructed from primitive types, sums, unit\Replaced{, products and inductive
-types}{and products}) in any bicartesian category\Added{ with these initial algebras}. Such interpretations are
-preserved by finite coproduct and coproduct preserving functors\Added{ that also preserve the initial
-algebras}:
+types}{and products}) in any bicartesian category\Added{ with $\mu$-polynomials}. \Added{Following
+\citet[Definition~14]{nunes2023}, a functor \emph{preserves $\mu$-polynomials} if it preserves finite products,
+finite coproducts and the initial algebras of $\mu$-polynomials.} Such interpretations are
+preserved by finite coproduct and coproduct preserving functors\Added{ that preserve $\mu$-polynomials}:
 
 \begin{lemma}\label{lem:first-order-agreement-types}
   If $\cat{C}$ and $\cat{D}$ are bicartesian and bicartesian closed categories with interpretations of the
-  signature $\Sigma$, $F : \cat{C} \to \cat{D}$ is a bicartesian functor\Added{ preserving the initial algebras for first-order
-  types}, and
+  signature $\Sigma$, $F : \cat{C} \to \cat{D}$ is a bicartesian functor\Added{ preserving $\mu$-polynomials}, and
   $F(\sem{\rho}_{\PrimTy}) \cong \sem{\rho}_{\PrimTy}$ for all $\rho$, then for all first-order types $\tau$,
   $F(\sem{\tau}_{\mathit{fo}}) \cong \sem{\tau}$, and similar for contexts only containing first-order types.
 \end{lemma}
@@ -85,7 +84,7 @@ algebras}:
 \subsubsection{Interpretation in the Semimodule Model}
 \label{sec:language:gps-interpretation}
 
-Given the above, we can now interpret the language in any of the bicartesian closed categories with \Replaced{initial algebras}{list
+Given the above, we can now interpret the language in any of the bicartesian closed categories with \Replaced{$\mu$-polynomials}{list
 objects} we constructed in \secref{models-of-total-gps}. Specifically, we assume that we have an interpretation
 of our chosen signature in $\Fam(\SDSemiMod(S))$. Each base type is
 assigned a self-dual approximation object, and the first-order type formers preserve self-duality, so every

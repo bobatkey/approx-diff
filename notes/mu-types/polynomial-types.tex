@@ -12,13 +12,7 @@ section follows \citet{nunes2023}'s presentation, restricted to inductive types.
 
 Let $\cat{C}$ be a category with finite products $(\times, \One)$ and finite coproducts
 $(\coprod, 0)$. The \emph{polynomials} over $\cat{C}$ are functor expressions in a kinding context
-$\Delta$\replaced{, with $P \in \Poly_\Delta$ defined inductively by\ }{:}
-\begin{DeletedBlock}
-\[
-  P, Q \in \Poly_\Delta \;::=\; \const(A) \mid \alpha \mid P + Q \mid P \times Q \mid \mu\alpha.P
-\]
-\end{DeletedBlock}
-\begin{AddedBlock}
+$\Delta$, with $P \in \Poly_\Delta$ defined inductively by
 \begin{mathpar}
 \inferrule*
   { \strut }
@@ -40,18 +34,13 @@ $\Delta$\replaced{, with $P \in \Poly_\Delta$ defined inductively by\ }{:}
   { P \in \Poly_{\Delta, \alpha} }
   { \mu\alpha.P \in \Poly_\Delta }
 \end{mathpar}
-\end{AddedBlock}
 \noindent
-where $A$ ranges over objects of $\cat{C}$\deleted{ and $\alpha$ over the variables of $\Delta$}.
+where $A$ ranges over objects of $\cat{C}$.
 Polynomials mirror these types, with constants in place of primitive
 types. Function space is absent because function types are closed (\figref{well-formed-types}),
-so a function type denotes a fixed object and \replaced{appears in\ }{enters} a polynomial as a constant. \replaced{Each $P \in \Poly_\Delta$ denotes a functor $\cat{C}^\Delta \to \cat{C}$, written $P(\delta)$
-at\ }{We identify each $P \in \Poly_\Delta$ with the functor $\cat{C}^\Delta \to \cat{C}$ it presents,
-writing $P(\delta)$ for its action on} a \emph{kinding environment} $\delta \in \cat{C}^\Delta$, an
-assignment of an object to each variable of $\Delta$\replaced{, by recursion on $P$:\ }{; the $\mu$ clause
-presupposes initial algebras, supplied as structure on $\cat{C}$ by \defref{polynomial-types:has-poly}
-below.}
-\begin{AddedBlock}
+so a function type denotes a fixed object and appears in a polynomial as a constant. Each $P \in \Poly_\Delta$ denotes a
+functor $\cat{C}^\Delta \to \cat{C}$, written $P(\delta)$ at a \emph{kinding environment} $\delta \in \cat{C}^\Delta$, an
+assignment of an object to each variable of $\Delta$, by recursion on $P$:
 \begin{align*}
   \const(A)(\delta) &= A &
   (P + Q)(\delta) &= P(\delta) + Q(\delta) &
@@ -59,10 +48,9 @@ below.}
   \alpha(\delta) &= \delta(\alpha) &
   (P \times Q)(\delta) &= P(\delta) \times Q(\delta)
 \end{align*}
-\end{AddedBlock}
 \noindent
-\added{The $\mu$ clause presupposes initial algebras, supplied as structure on $\cat{C}$ by
-\defref{polynomial-types:has-poly} below.} Presenting functors by a syntax of signatures,
+The $\mu$ clause presupposes initial algebras, supplied as structure on $\cat{C}$ by
+\defref{polynomial-types:has-poly} below. Presenting functors by a syntax of signatures,
 interpreted afterwards, is standard in the literature on containers and strictly positive types
 \citep{abbott2005}; \citet{gambino-kock} treat polynomial functors as a categorical subject in their
 own right.

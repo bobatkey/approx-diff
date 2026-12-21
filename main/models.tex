@@ -234,6 +234,7 @@ finite products:
   distribute.
 \end{proposition}
 
+\begin{DeletedBlock}
 Using the infinitary coproducts and finite products, we can construct
 a wide range of other useful semantic models of datatypes in
 $\Fam(\cat{C})$. For example, lists can be constructed as a coproduct
@@ -242,14 +243,40 @@ $\Fam(\cat{C})$. For example, lists can be constructed as a coproduct
   \List(X) = \coprod_{n \in \mathbb{N}} X^n
 \end{equation}
 where $X^0 = 1$ (the terminal object) and $X^{n+1} = X \times X^n$.
+\end{DeletedBlock}
 
 \begin{AddedBlock}
-Lists are one case of a general construction. Following \citet{nunes2023}, consider the functors built from
-constants, variables, finite sums, finite products and the formation of initial algebras. In $\Fam(\cat{C})$
-every such functor has an initial algebra. Its index set is a set of finite trees, a $W$-type in the sense of
-\citet{martinLof1984}, and the fibre at a tree is the product of the fibres of the elements stored in the tree.
-The trees are built from index sets alone, so the shape of an element of an inductive type is independent of
-$\cat{C}$, as the length of a list is in \eqnref{lists}.
+The coproducts and finite products of $\Fam(\cat{C})$ suffice to interpret inductive types. We use the
+$\mu\nu$-polynomials of \citet[Definition~6]{nunes2023}, restricted to initial algebras. Given a functor
+$H : \cat{D}' \times \cat{D} \to \cat{D}$ such that $H(X, -)$ has an initial algebra for every object $X$ of
+$\cat{D}'$, these initial algebras form a functor $\mu H : \cat{D}' \to \cat{D}$, the \emph{parameterised
+initial algebra} of $H$.
+
+\begin{definition}[$\mu$-polynomials]
+  \label{def:mu-polynomials}
+  Let $\cat{D}$ be a category with finite products and coproducts. The category $\muPoly_{\cat{D}}$ is the
+  smallest subcategory of $\Cat$ such that:
+  \begin{itemize}
+  \item the terminal category $1$ and $\cat{D}$ are objects, and the objects are closed under binary
+    products;
+  \item the functors $\cat{D}' \to 1$ and $1 \to \cat{D}'$, the projections, and the binary product and
+    coproduct functors $\cat{D} \times \cat{D} \to \cat{D}$ are morphisms, and the morphisms are closed under
+    pairing;
+  \item if $H : \cat{D}' \times \cat{D} \to \cat{D}$ is a morphism and $\mu H$ exists, then $\mu H$ is a
+    morphism.
+  \end{itemize}
+  The category $\cat{D}$ \emph{has $\mu$-polynomials} if every endofunctor $\cat{D} \to \cat{D}$ in
+  $\muPoly_{\cat{D}}$ has an initial algebra.
+\end{definition}
+
+\begin{proposition}
+  \label{prop:fam-initial-algebras}
+  If $\cat{C}$ has finite products, then $\Fam(\cat{C})$ has $\mu$-polynomials.
+\end{proposition}
+
+\citet[Proposition~81]{nunes2023} prove the case $\cat{C} = \Set$. The index set of such an initial algebra
+is the initial algebra in $\Set$ of the corresponding functor on index sets, a set of well-founded trees. The
+fibre at a tree is the product of the fibres of the elements stored in the tree.
 \end{AddedBlock}
 
 Our category of interest, $\Fam(\SDSemiMod(S))$ has coproducts
