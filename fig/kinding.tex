@@ -1,0 +1,68 @@
+\begin{figure}
+  \begin{mathpar}
+    \small
+    \addedFig{\inferrule*
+    {
+      \alpha : \kType \in \Delta
+    }
+    {
+      \Delta \vdash \alpha : \kType
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \rho \in \PrimTy
+    }
+    {
+      \Delta \vdash \rho : \kType
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \strut
+    }
+    {
+      \Delta \vdash \tyUnit : \kType
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \Delta \vdash \sigma : \kType
+      \\
+      \Delta \vdash \tau : \kType
+    }
+    {
+      \Delta \vdash \sigma \tySum \tau : \kType
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \Delta \vdash \sigma : \kType
+      \\
+      \Delta \vdash \tau : \kType
+    }
+    {
+      \Delta \vdash \sigma \tyProd \tau : \kType
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \emptyCxt \vdash \sigma : \kType
+      \\
+      \emptyCxt \vdash \tau : \kType
+    }
+    {
+      \Delta \vdash \sigma \tyFun \tau : \kType
+    }}
+    \and
+    \addedFig{\inferrule*
+    {
+      \Delta, \alpha : \kType \vdash \tau : \kType
+    }
+    {
+      \Delta \vdash \mu\alpha.\tau : \kType
+    }}
+  \end{mathpar}
+  \caption{\added{Kinding of types}}
+  \label{fig:kinding}
+\end{figure}

@@ -19,7 +19,7 @@ main.pdf: main.tex $(MAIN_DEPS)
 	cp _latex/main.pdf .
 	@! grep -qE "LaTeX Warning: There were undefined references\.|natbib Warning: There were undefined citations\." _latex/main.log
 
-MU_TYPES_DEPS:=$(wildcard mu-types/*.tex) $(wildcard fig/*.tex) macros.tex bib.bib
+MU_TYPES_DEPS:=$(wildcard notes/mu-types/*.tex) $(wildcard fig/*.tex) macros.tex bib.bib
 
 mu-types.pdf: mu-types.tex $(MU_TYPES_DEPS)
 	latexmk $(LATEXMK_OPTS) mu-types

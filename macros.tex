@@ -23,6 +23,8 @@
 % No strikethrough: ulem's \sout is neither line-breakable nor metric-neutral.
 \colorlet{deletedgray}{gray!70}
 \setdeletedmarkup{\textcolor{deletedgray}{#1}}
+\definecolor{addedgreen}{RGB}{0,160,0}
+\setaddedmarkup{\textcolor{addedgreen}{#1}}
 % Capitalised variants add a margin changebar; use the lowercase forms inside
 % figures or math, where changebar spans misbehave. \leavevmode commits a run-in
 % heading in the default colour before the markup colour starts.
@@ -36,10 +38,10 @@
 \newenvironment{DeletedBlock}{\par\cbstart\color{deletedgray}}{\cbend\par}
 % Added display material (tables, figures) that cannot live inside \Added: alignment
 % and rule material is fragile inside the changes package's argument.
-\newenvironment{AddedBlock}{\par\cbstart\color{blue}}{\cbend\par}
+\newenvironment{AddedBlock}{\par\cbstart\color{addedgreen}}{\cbend\par}
 % Added or deleted material in a figure, without a changebar; a deleted inference rule or
 % alignment row brings its separator
-\newcommand{\addedFig}[1]{{\color{blue}#1}}
+\newcommand{\addedFig}[1]{{\color{addedgreen}#1}}
 \newcommand{\deletedRule}[1]{\and{\color{deletedgray}#1}}
 \newcommand{\deletedRow}[1]{\\#1}
 % Final mode bypasses the changes package: its \IfIsEmpty test expands the
