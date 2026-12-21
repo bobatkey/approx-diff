@@ -11,9 +11,9 @@ $\PrimOp^\rho_{\rho_1,\ldots,\rho_n}$ of primitive operations $\phi$ of arity $n
 
 The syntax is defined in \figref{syntax}. Types includes base types $\rho$ drawn from $\PrimTy$, along with
 standard type formers for sums, products\Deleted{,} \Added{and} functions\Replaced{, and inductive types
-$\mu\alpha.\tau$}{ and lists}. \Added{An inductive type $\mu\alpha.\tau$ binds the type variable $\alpha$ in
-its body $\tau$, so \figref{well-formed-types} defines well-formed types relative to a context $\Delta =
-\alpha_1, \ldots, \alpha_n$ of type variables. The interpretation of $\mu\alpha.\tau$ as an initial algebra
+$\mu\alpha.\tau$}{ and lists}. \Added{Because an inductive type $\mu\alpha.\tau$ binds the type variable $\alpha$ in its
+body $\tau$, a type is well-formed only relative to a context $\Delta = \alpha_1, \ldots, \alpha_n$ of type
+variables, as defined in \figref{well-formed-types}. The interpretation of $\mu\alpha.\tau$ as an initial algebra
 (\secref{language:semantics}) requires $\alpha$ to occur only positively in $\tau$. Following
 \citet{nunes2023}, the rule for function types guarantees positivity by requiring both components to be
 closed, so a type variable cannot occur under $\tyFun$. Closedness is a stronger condition than strict
