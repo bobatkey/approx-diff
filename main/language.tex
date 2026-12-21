@@ -13,23 +13,17 @@ The syntax is defined in \figref{syntax}. Types includes base types $\rho$ drawn
 standard type formers for sums, products\Deleted{,} \Added{and} functions\Replaced{, and inductive types
 $\mu\alpha.\tau$}{ and lists}. \Added{Because an inductive type $\mu\alpha.\tau$ binds the type variable $\alpha$ in its
 body $\tau$, a type is well-formed only relative to a context $\Delta = \alpha_1, \ldots, \alpha_n$ of type
-variables, as defined in \figref{well-formed-types}. The interpretation of $\mu\alpha.\tau$ as an initial algebra
-(\secref{language:semantics}) requires $\alpha$ to occur only positively in $\tau$. Following
-\citet{nunes2023}, the rule for function types guarantees positivity by requiring both components to be
-closed, so a type variable cannot occur under $\tyFun$. Closedness is a stronger condition than strict
-positivity, which forbids type variables only in the domain of a function type, but checking closedness does
-not require tracking polarity.}
+variables, as defined in \figref{well-formed-types}. Following \citet{nunes2023}, the rule for function types requires both components to be closed, so a type
+variable cannot occur under $\tyFun$ and every inductive type is strictly positive.}
 
 Terms include variables, the usual introduction and elimination forms, and primitive operations $\phi$.
 \Deleted{The language is intentionally minimal: it excludes general recursion, and general inductive or
-coinductive types, which we will consider in future work (\secref{conclusion}).} \Replaced{The typing judgment
-for terms is}{Typing judgments for terms are} standard and shown in \figref{typing}, with the usual rules for
-products, sums\Deleted{,} \Added{and} functions\Deleted{, and lists}. \Added{Every type in the typing judgment
-is closed. An element of $\mu\alpha.\tau$ is constructed by $\tmRoll{t}$ and consumed by
-$\tmFoldWith{t}{x}{s}$. The body $s$ of the fold computes a result of type $\sigma$ from the variable $x$.
-This variable has type $\subst{\tau}{\sigma}{\alpha}$ and holds the results for the immediate subterms. The
-language is intentionally minimal: it excludes general recursion and coinductive types, which we will consider
-in future work (\secref{conclusion}).}
+coinductive types, which we will consider in future work (\secref{conclusion}).} \Replaced{The typing judgment $\Gamma \vdash t : \tau$, defined in \figref{typing}, assigns a closed
+type $\tau$ to a term $t$ in a context $\Gamma$ of closed types. The rules for products, sums and functions are
+the usual ones. The two rules for inductive types give the constructor $\tmRoll{t}$ and the eliminator
+$\tmFoldWith{t}{x}{s}$.}{Typing judgments for terms are standard and shown in \figref{typing}, with the usual
+rules for products, sums, functions, and lists.} \Added{The language excludes general recursion and coinductive
+types, which we will consider in future work (\secref{conclusion}).}
 
 \input{fig/syntax}
 \input{fig/well-formed-types}
