@@ -3,20 +3,26 @@
   \begin{subfigure}[t]{\linewidth}
     \small
     \begin{align*}
-      \sem{\rho}\added{(\delta)} &= \sem{\rho}_{\PrimTy}
+      \added{\tyPoly{\rho}} &\mathrel{\added{=}} \added{\sem{\rho}_{\PrimTy}}
       \\
-      \sem{\sigma \tySum \tau}\added{(\delta)} &= \textstyle {\sem{\sigma}}\added{(\delta)} + {\sem{\tau}}\added{(\delta)}
+      \added{\tyPoly{\sigma \tySum \tau}} &\mathrel{\added{=}} \added{\tyPoly{\sigma} + \tyPoly{\tau}}
       \\
-      \sem{\tyUnit}\added{(\delta)} &= 1
+      \added{\tyPoly{\tyUnit}} &\mathrel{\added{=}} \added{1}
       \\
-      \added{\sem{\alpha}(\delta)} &\mathrel{\added{=}} \added{\delta(\alpha)}
+      \added{\tyPoly{\alpha}} &\mathrel{\added{=}} \added{\alpha}
       \\
-      \sem{\sigma \tyProd \tau}\added{(\delta)} &= \sem{\sigma}\added{(\delta)} \times \sem{\tau}\added{(\delta)}
+      \added{\tyPoly{\sigma \tyProd \tau}} &\mathrel{\added{=}} \added{\tyPoly{\sigma} \times \tyPoly{\tau}}
       \\
-      \sem{\sigma \tyFun \tau}\added{(\delta)} &= \internalHom{\sem{\sigma}}{\sem{\tau}}
+      \added{\tyPoly{\sigma \tyFun \tau}} &\mathrel{\added{=}} \added{\internalHom{\sem{\sigma}}{\sem{\tau}}}
       \\
-      \added{\sem{\mu\alpha.\tau}(\delta)}
-      &\mathrel{\added{=}} \added{\mu_{\alpha.\tau}(\delta)}
+      \added{\tyPoly{\mu\alpha.\tau}} &\mathrel{\added{=}} \added{\mu\alpha.\,\tyPoly{\tau}}
+      \\[1ex]
+      \added{\sem{\tau}(\delta)} &\mathrel{\added{=}} \added{\tyPoly{\tau}(\delta)}
+      \deletedRow{\deleted{\sem{\rho}} &\mathrel{\deleted{=}} \deleted{\sem{\rho}_{\PrimTy}}}
+      \deletedRow{\deleted{\sem{\sigma \tySum \tau}} &\mathrel{\deleted{=}} \deleted{\sem{\sigma} + \sem{\tau}}}
+      \deletedRow{\deleted{\sem{\tyUnit}} &\mathrel{\deleted{=}} \deleted{1}}
+      \deletedRow{\deleted{\sem{\sigma \tyProd \tau}} &\mathrel{\deleted{=}} \deleted{\sem{\sigma} \times \sem{\tau}}}
+      \deletedRow{\deleted{\sem{\sigma \tyFun \tau}} &\mathrel{\deleted{=}} \deleted{\internalHom{\sem{\sigma}}{\sem{\tau}}}}
       \deletedRow{\deleted{\sem{\tyList\;\tau}} &\mathrel{\deleted{=}} \deleted{\List(\sem{\tau})}}
     \end{align*}
     \caption{Interpretation of types}
