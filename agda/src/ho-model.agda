@@ -23,7 +23,7 @@ open import functor using (Functor)
 open import Data.Product using (_,_; _×_; proj₁; proj₂)
 import Data.Nat
 import Data.Fin as Fin
-open Fin using (Fin; splitAt)
+open Fin using (Fin)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Data.Unit using (⊤; tt)
 open import prop using (_,_; ∃; ∃ₛ; Prf; ⟪_⟫)
@@ -223,32 +223,21 @@ module Interpretation
        mu-el (inj₂ (Pm.mkSort Q ρ)) sa x = mu sa x
 
      -- Fibre-object data for the polynomial translation of a first-order type.
-     polyAlg : ∀ {Δ n} {δ : Fin Δ → Fam⟨𝒟⟩.Obj} {τ : type (n Data.Nat.+ Δ)} → first-order τ →
-               (∀ j (x : δ j .idx .Carrier) → Fib) → FibAlg Pm.∣ as-poly {Δ} {n} τ δ ∣
-     polyAlg {n = n} (var i) δᵃ with splitAt n i
-     ... | inj₁ k = lift tt
-     ... | inj₂ j = δᵃ j
-     polyAlg unit      δᵃ = λ x → 𝟘
-     polyAlg (base s)  δᵃ = λ i → ⟦sort⟧ s .fam .fm i
-     polyAlg (f [+] g) δᵃ = polyAlg f δᵃ , polyAlg g δᵃ
-     polyAlg (f [×] g) δᵃ = polyAlg f δᵃ , polyAlg g δᵃ
-     polyAlg (μ f)     δᵃ = polyAlg f δᵃ
+     polyAlg : ∀ {Δ} {τ : type Δ} → first-order τ → FibAlg Pm.∣ as-poly τ ∣
+     polyAlg (var i)   = lift tt
+     polyAlg unit      = λ x → 𝟘
+     polyAlg (base s)  = λ i → ⟦sort⟧ s .fam .fm i
+     polyAlg (f [+] g) = polyAlg f , polyAlg g
+     polyAlg (f [×] g) = polyAlg f , polyAlg g
+     polyAlg (μ f)     = polyAlg f
 
-     -- Fibre object at each element of a first-order type's interpretation.
-     ty : ∀ {Δ} {δ : Fin Δ → Fam⟨𝒟⟩.Obj} {τ : type Δ} → first-order τ →
-          (∀ j (x : δ j .idx .Carrier) → Fib) →
-          (i : ⟦ τ ⟧ty δ .idx .Carrier) → Fib
-     ty (var i)   δᵃ x        = δᵃ i x
-     ty unit      δᵃ x        = 𝟘
-     ty (base s)  δᵃ i        = ⟦sort⟧ s .fam .fm i
-     ty (f [+] g) δᵃ (inj₁ i) = ty f δᵃ i
-     ty (f [+] g) δᵃ (inj₂ j) = ty g δᵃ j
-     ty (f [×] g) δᵃ (i , j)  = ty f δᵃ i ⊕ ty g δᵃ j
-     ty (μ f)     δᵃ t        = mu (polyAlg f δᵃ , (λ ())) t
-
-     -- Closed types have no environment to pin down.
      ty₀ : ∀ {τ : type 0} → first-order τ → (i : ⟦ τ ⟧ty (λ ()) .idx .Carrier) → Fib
-     ty₀ fo = ty {Δ = 0} {δ = λ ()} fo (λ ())
+     ty₀ unit      x        = 𝟘
+     ty₀ (base s)  i        = ⟦sort⟧ s .fam .fm i
+     ty₀ (f [+] g) (inj₁ i) = ty₀ f i
+     ty₀ (f [+] g) (inj₂ j) = ty₀ g j
+     ty₀ (f [×] g) (i , j)  = ty₀ f i ⊕ ty₀ g j
+     ty₀ (μ f)     t        = mu (polyAlg f , (λ ())) t
 
   module Conservativity where
     open import monad using (Monad; IdentityMonad; preserve-identity-monad)
