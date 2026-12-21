@@ -1,9 +1,6 @@
 {-# OPTIONS --postfix-projections --prop --safe #-}
 
-open import Data.Nat using (ℕ; suc; _+_)
-import Data.Fin as Fin
-open Fin using (Fin; splitAt)
-open import Data.Sum using (_⊎_; inj₁; inj₂; [_,_])
+open import Data.Fin using (Fin)
 open import categories
   using (Category; HasTerminal; HasProducts; HasCoproducts; HasStrongCoproducts;
          strong-coproducts→coproducts; HasExponentials)
@@ -35,7 +32,7 @@ module language-fo-interpretation {ℓ} (Sig : Signature ℓ)
   where
 
 open language-syntax Sig
-open polynomial-functor using (Poly; Poly-map; extend)
+open polynomial-functor using (Poly; Poly-map)
 
 -- Interpretation of the first-order types in 𝒞, with μ-types via the
 -- polynomial translation of the first-order witness.
@@ -47,21 +44,16 @@ module _ where
 
   module CMu = polynomial-functor.Interp.HasMu 𝒞Mu
 
-  fo-as-poly : ∀ {Δ n} {τ : type (n + Δ)} → first-order τ → (Fin Δ → obj) → Poly 𝒞 n
-  fo-as-poly {n = n} (var i)   δ = [ Poly.var , (λ j → Poly.const (δ j)) ] (splitAt n i)
-  fo-as-poly unit              δ = Poly.const 𝟙
-  fo-as-poly (base s)          δ = Poly.const (𝒞-Sig-model .Model.⟦sort⟧ s)
-  fo-as-poly (fo₁ [+] fo₂)     δ = fo-as-poly fo₁ δ Poly.+ fo-as-poly fo₂ δ
-  fo-as-poly (fo₁ [×] fo₂)     δ = fo-as-poly fo₁ δ Poly.× fo-as-poly fo₂ δ
-  fo-as-poly (μ fo)            δ = Poly.μ (fo-as-poly fo δ)
+  fo-as-poly : ∀ {Δ} {τ : type Δ} → first-order τ → Poly 𝒞 Δ
+  fo-as-poly (var i)       = Poly.var i
+  fo-as-poly unit          = Poly.const 𝟙
+  fo-as-poly (base s)      = Poly.const (𝒞-Sig-model .Model.⟦sort⟧ s)
+  fo-as-poly (fo₁ [+] fo₂) = fo-as-poly fo₁ Poly.+ fo-as-poly fo₂
+  fo-as-poly (fo₁ [×] fo₂) = fo-as-poly fo₁ Poly.× fo-as-poly fo₂
+  fo-as-poly (μ fo)        = Poly.μ (fo-as-poly fo)
 
   𝒞⟦_⟧ty : ∀ {Δ} {τ : type Δ} → first-order τ → (Fin Δ → obj) → obj
-  𝒞⟦ var i ⟧ty       δ = δ i
-  𝒞⟦ unit ⟧ty        δ = 𝟙
-  𝒞⟦ base s ⟧ty      δ = 𝒞-Sig-model .Model.⟦sort⟧ s
-  𝒞⟦ fo₁ [×] fo₂ ⟧ty δ = prod (𝒞⟦ fo₁ ⟧ty δ) (𝒞⟦ fo₂ ⟧ty δ)
-  𝒞⟦ fo₁ [+] fo₂ ⟧ty δ = coprod (𝒞⟦ fo₁ ⟧ty δ) (𝒞⟦ fo₂ ⟧ty δ)
-  𝒞⟦ μ fo ⟧ty        δ = CMu.μ-obj (fo-as-poly {n = 1} fo δ) (λ ())
+  𝒞⟦ fo ⟧ty = polynomial-functor.Interp.fobj 𝒞T 𝒞P 𝒞SC CMu.μ-obj (fo-as-poly fo)
 
   𝒞⟦_⟧ctxt : ∀ {Γ} → first-order-ctxt Γ → obj
   𝒞⟦ emp ⟧ctxt    = 𝟙
@@ -92,18 +84,14 @@ open import language-interpretation Sig 𝒟 𝒟T 𝒟P 𝒟SC 𝒟E 𝒟Mu �
 
 -- The polynomial translations of a first-order type agree componentwise, up to
 -- the isomorphisms witnessing that F preserves the first-order structure.
-fo-poly-iso : ∀ {Δ n} {τ : type (n + Δ)} (fo : first-order τ)
-              (δ𝒞 : Fin Δ → Category.obj 𝒞) (δ𝒟 : Fin Δ → Category.obj 𝒟) →
-              (∀ i → 𝒟.Iso (F .fobj (δ𝒞 i)) (δ𝒟 i)) →
-              PM.PolyIso (Poly-map F (fo-as-poly {Δ} {n} fo δ𝒞)) (𝒟-as-poly {Δ} {n} τ δ𝒟)
-fo-poly-iso {n = n} (var i) δ𝒞 δ𝒟 es with splitAt n i
-... | inj₁ k = PM.pm-iso-var k
-... | inj₂ j = PM.pm-iso-const (es j)
-fo-poly-iso unit          δ𝒞 δ𝒟 es = PM.pm-iso-const (𝒟.IsIso→Iso FT)
-fo-poly-iso (base s)      δ𝒞 δ𝒟 es = PM.pm-iso-const 𝒟.Iso-refl
-fo-poly-iso (fo₁ [+] fo₂) δ𝒞 δ𝒟 es = PM.pm-iso-sum (fo-poly-iso fo₁ δ𝒞 δ𝒟 es) (fo-poly-iso fo₂ δ𝒞 δ𝒟 es)
-fo-poly-iso (fo₁ [×] fo₂) δ𝒞 δ𝒟 es = PM.pm-iso-prod (fo-poly-iso fo₁ δ𝒞 δ𝒟 es) (fo-poly-iso fo₂ δ𝒞 δ𝒟 es)
-fo-poly-iso (μ fo)        δ𝒞 δ𝒟 es = PM.pm-iso-μ (fo-poly-iso fo δ𝒞 δ𝒟 es)
+fo-poly-iso : ∀ {Δ} {τ : type Δ} (fo : first-order τ) →
+              PM.PolyIso (Poly-map F (fo-as-poly fo)) (𝒟-as-poly τ)
+fo-poly-iso (var i)       = PM.pm-iso-var i
+fo-poly-iso unit          = PM.pm-iso-const (𝒟.IsIso→Iso FT)
+fo-poly-iso (base s)      = PM.pm-iso-const 𝒟.Iso-refl
+fo-poly-iso (fo₁ [+] fo₂) = PM.pm-iso-sum (fo-poly-iso fo₁) (fo-poly-iso fo₂)
+fo-poly-iso (fo₁ [×] fo₂) = PM.pm-iso-prod (fo-poly-iso fo₁) (fo-poly-iso fo₂)
+fo-poly-iso (μ fo)        = PM.pm-iso-μ (fo-poly-iso fo)
 
 -- Every first-order type's interpretation in 𝒟 is isomorphic to the image
 -- under F of its interpretation in 𝒞; μ-types via preservation of μ and the
@@ -119,9 +107,7 @@ fo-poly-iso (μ fo)        δ𝒞 δ𝒟 es = PM.pm-iso-μ (fo-poly-iso fo δ�
   𝒟.Iso-trans (𝒟.IsIso→Iso FP) (𝒟Pm.product-preserves-iso (⟦ fo₁ ⟧-iso es) (⟦ fo₂ ⟧-iso es))
 ⟦ fo₁ [+] fo₂ ⟧-iso es =
   𝒟.Iso-trans (𝒟.Iso-sym (𝒟.IsIso→Iso FC)) (𝒟CPm.coproduct-preserve-iso (⟦ fo₁ ⟧-iso es) (⟦ fo₂ ⟧-iso es))
-⟦ μ fo ⟧-iso {δ𝒞} {δ𝒟} es =
-  𝒟.Iso-trans (Fμ (fo-as-poly fo δ𝒞) (λ ()))
-              (PM.pm-μ-iso (fo-poly-iso fo δ𝒞 δ𝒟 es) (λ ()))
+⟦ μ fo ⟧-iso {δ𝒞} es = 𝒟.Iso-trans (Fμ (fo-as-poly fo) δ𝒞) (PM.pm-μ-iso (fo-poly-iso fo) es)
 
 ⟦_⟧ctxt-iso : ∀ {Γ} (Γ-fo : first-order-ctxt Γ) → 𝒟.Iso (F .fobj 𝒞⟦ Γ-fo ⟧ctxt) 𝒟⟦ Γ ⟧ctxt
 ⟦ emp ⟧ctxt-iso    = 𝒟.IsIso→Iso FT
