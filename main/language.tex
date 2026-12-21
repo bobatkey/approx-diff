@@ -50,10 +50,10 @@ to the terminal object, and $\lambda$ and $\eval$ for currying and evaluation fo
 
 \begin{AddedBlock}
 A type with free type variables is interpreted relative to an environment $\delta$, an assignment of an object
-of $\cat{C}$ to each type variable. \figref{semantics:types} omits $\delta$ from the clauses for the other type
-formers, which pass it to their components unchanged, and a function type is closed. For a type $\tau$ well-formed
+of $\cat{C}$ to each type variable. For a closed type $\tau$, we write $\sem{\tau}$ for the interpretation of
+$\tau$ in the empty environment. For a type $\tau$ well-formed
 in $\Delta, \alpha$ and an environment $\delta$ for $\Delta$, write $F$ for the functor sending $X$ to
-$\sem{\tau}_{\delta[\alpha \mapsto X]}$, with its action on morphisms defined by induction on $\tau$. We assume
+$\sem{\tau}(\delta[\alpha \mapsto X])$, with its action on morphisms defined by induction on $\tau$. We assume
 that $F$ has an initial algebra, with carrier $\mu X.\,F(X)$ and algebra map
 $\inMap : F(\mu X.\,F(X)) \to \mu X.\,F(X)$. The body of a fold has free variables, so initiality is required
 in a context $\Gamma$: every morphism $a : \Gamma \times F(Y) \to Y$ has a \emph{catamorphism}
@@ -63,22 +63,22 @@ $\cata{a} : \Gamma \times \mu X.\,F(X) \to Y$, the unique morphism satisfying
 \]
 Here $F_\Gamma\cata{a} : \Gamma \times F(\mu X.\,F(X)) \to F(Y)$ is the strong action of $F$ on $\cata{a}$.
 Substitution commutes with interpretation up to isomorphism, $\sem{\subst{\tau}{\sigma}{\alpha}} \cong
-\sem{\tau}_{[\alpha \mapsto \sem{\sigma}]}$, and the clauses for $\syn{roll}$ and $\syn{fold}$ in
+\sem{\tau}([\alpha \mapsto \sem{\sigma}])$, and the clauses for $\syn{roll}$ and $\syn{fold}$ in
 \figref{semantics:terms} leave this isomorphism implicit.
 \end{AddedBlock}
 
 We have another interpretation $\sem{-}_{\mathit{fo}}$ of the
 first-order types (those constructed from primitive types, sums, unit\Replaced{, products and inductive
-types}{and products}) in any bicartesian category\Added{ with $\mu$-polynomials}. \Added{A functor
+types}{and products}) in any bicartesian category \Added{with $\mu$-polynomials}. \Added{A functor
 \emph{preserves $\mu$-polynomials} if it preserves finite products and finite coproducts, and sends the carrier
 of the initial algebra of each $\mu$-polynomial to an object isomorphic to the carrier of the corresponding
 initial algebra in its codomain. This is weaker than the notion of \citet[Definition~14]{nunes2023}, which
 also requires the algebra maps to be preserved.} Such interpretations are
-preserved by finite coproduct and coproduct preserving functors\Added{ that preserve $\mu$-polynomials}:
+preserved by finite coproduct and coproduct preserving functors \Added{that preserve $\mu$-polynomials}:
 
 \begin{lemma}\label{lem:first-order-agreement-types}
   If $\cat{C}$ and $\cat{D}$ are bicartesian and bicartesian closed categories with interpretations of the
-  signature $\Sigma$, $F : \cat{C} \to \cat{D}$ is a bicartesian functor\Added{ preserving $\mu$-polynomials}, and
+  signature $\Sigma$, $F : \cat{C} \to \cat{D}$ is a bicartesian functor \Added{preserving $\mu$-polynomials}, and
   $F(\sem{\rho}_{\PrimTy}) \cong \sem{\rho}_{\PrimTy}$ for all $\rho$, then for all first-order types $\tau$,
   $F(\sem{\tau}_{\mathit{fo}}) \cong \sem{\tau}$, and similar for contexts only containing first-order types.
 \end{lemma}
