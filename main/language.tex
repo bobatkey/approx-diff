@@ -10,27 +10,26 @@ $\PrimOp^\rho_{\rho_1,\ldots,\rho_n}$ of primitive operations $\phi$ of arity $n
 \label{sec:language:syntax}
 
 The syntax is defined in \figref{syntax}. Types includes base types $\rho$ drawn from $\PrimTy$, along with
-standard type formers for sums, products\Deleted{,} \Added{and} functions\Replaced{, and inductive types $\mu\alpha.\tau$}{ and lists}. Terms include variables, the usual introduction and
-elimination forms, and primitive operations $\phi$.
+standard type formers for sums, products\Deleted{,} \Added{and} functions\Replaced{, and inductive types
+$\mu\alpha.\tau$}{ and lists}. \Added{The type $\mu\alpha.\tau$ binds the type variable $\alpha$ in $\tau$. The
+rules in \figref{well-formed-types} define when a type is well-formed in a context
+$\Delta = \alpha_1, \ldots, \alpha_n$ of type variables. Following \citet{nunes2023}, the rule for function
+types requires both components to be closed, so a type variable cannot occur under $\tyFun$. This restriction
+is stronger than strict positivity, which forbids type variables only in the domain of a function type. The
+stronger restriction can be checked without tracking the polarity of type variables. Lists are the inductive
+type $\tyList\;\tau = \mu\alpha.\tyUnit \tySum (\tau \tyProd \alpha)$.}
 
-The language is intentionally minimal: it excludes general recursion\Deleted{,} and \Deleted{general inductive or}%
-coinductive types, which we will consider in future work (\secref{conclusion}). Typing
-judgments for terms are standard and shown in \figref{typing}, with the usual rules for products,
-sums\Deleted{,} \Added{and} functions\Deleted{, and lists}.
-
-\begin{AddedBlock}
-The rules in \figref{well-formed-types} define when a type is well-formed in a context $\Delta = \alpha_1,
-\ldots, \alpha_n$ of type variables. The type $\mu\alpha.\tau$ binds the type variable $\alpha$ in $\tau$.
-Following \citet{nunes2023}, the rule for function types requires both components to be closed, so a type
-variable cannot occur under $\tyFun$. This restriction is stronger than strict positivity, which forbids type
-variables only in the domain of a function type. The stronger restriction can be checked without tracking the
-polarity of each occurrence of a type variable. The types in a typing context are closed. An element of
-$\mu\alpha.\tau$ is constructed by $\tmRoll{t}$ and consumed by $\tmFoldWith{t}{x}{s}$. The body $s$ of the
-fold computes a result of type $\sigma$ from the variable $x$. This variable has type
-$\subst{\tau}{\sigma}{\alpha}$ and holds the results for the immediate subterms. Lists are the inductive type
-$\tyList\;\tau = \mu\alpha.\tyUnit \tySum (\tau \tyProd \alpha)$, with $\tmNil = \tmRoll{(\tmInl{\tmUnit})}$
-and $\tmCons{s}{t} = \tmRoll{(\tmInr{\tmPair{s}{t}})}$.
-\end{AddedBlock}
+Terms include variables, the usual introduction and elimination forms, and primitive operations $\phi$.
+\Deleted{The language is intentionally minimal: it excludes general recursion, and general inductive or
+coinductive types, which we will consider in future work (\secref{conclusion}).} Typing judgments for terms
+are standard and shown in \figref{typing}, with the usual rules for products, sums\Deleted{,} \Added{and}
+functions\Deleted{, and lists}. \Added{Typing contexts and typing judgments mention only closed types. An
+element of $\mu\alpha.\tau$ is constructed by $\tmRoll{t}$ and consumed by $\tmFoldWith{t}{x}{s}$. The body
+$s$ of the fold computes a result of type $\sigma$ from the variable $x$. This variable has type
+$\subst{\tau}{\sigma}{\alpha}$ and holds the results for the immediate subterms. The list constructors are
+$\tmNil = \tmRoll{(\tmInl{\tmUnit})}$ and $\tmCons{s}{t} = \tmRoll{(\tmInr{\tmPair{s}{t}})}$. The language is
+intentionally minimal: it excludes general recursion and coinductive types, which we will consider in future
+work (\secref{conclusion}).}
 
 \input{fig/syntax}
 \input{fig/well-formed-types}
