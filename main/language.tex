@@ -10,18 +10,14 @@ $\PrimOp^\rho_{\rho_1,\ldots,\rho_n}$ of primitive operations $\phi$ of arity $n
 \label{sec:language:syntax}
 
 The syntax is defined in \figref{syntax}. Types includes base types $\rho$ drawn from $\PrimTy$, along with
-standard type formers for sums, products\Replaced{ and functions, and inductive types $\mu\alpha.\tau$
-in the style of \citet{nunes2023}}{, functions and lists}% , plus a type constructor $\tyLift$ to allow
-% approximation points to be added explicitly, as discussed in \secref{models-of-total-gps}
-. Terms include
-variables, the usual introduction and elimination forms% , a monadic return and bind for lifted terms
-, and
-primitive operations $\phi$.
+standard type formers for sums, products\Deleted{,} \Added{and} functions\Replaced{, and inductive types $\mu\alpha.\tau$ in the
+style of \citet{nunes2023}}{ and lists}. Terms include variables, the usual introduction and
+elimination forms, and primitive operations $\phi$.
 
-The language is intentionally minimal: it excludes general recursion\Replaced{ and coinductive types}{, and general inductive or coinductive
-types}, which we will consider in future work (\secref{conclusion}). Typing judgments for terms are standard
-and shown in \figref{typing}, with the usual rules for products, sums\Replaced{ and functions}{, functions,
-and lists}.
+The language is intentionally minimal: it excludes general recursion\Deleted{,} and \Deleted{general inductive or}%
+coinductive types, which we will consider in future work (\secref{conclusion}). Typing
+judgments for terms are standard and shown in \figref{typing}, with the usual rules for products,
+sums\Deleted{,} \Added{and} functions\Deleted{, and lists}.
 
 \begin{AddedBlock}
 Types are kinded over a context $\Delta = \alpha_1 : \kType, \ldots, \alpha_n : \kType$ by the rules in
@@ -111,7 +107,7 @@ underlying function together with its forward derivative. In contrast to many ot
 analysis techniques, a single morphism is enough, because a linear map has a transpose for free. At first-order types, \lemref{first-order-agreement-types} identifies the
 interpretation with that of the first-order model $\Fam(\SDSemiMod(S))$, whose objects are self-dual, so the
 forward derivative is a morphism of $\Fam(\SDSemiMod(S))$ whose conjugate $\conj{f}$ is the backward map
-between the same semimodules. 
+between the same semimodules.
 
 % Given a model of $\Sigma$ in $\Fam(\LatGal)$, the category $\Fam(\MeetSLat \times \JoinSLat^\op)$ can
 % implement $\Sem$. It is bicartesian closed by \corref{mslat-jslat-bcc}, and can model $\tyList$ using infinite
