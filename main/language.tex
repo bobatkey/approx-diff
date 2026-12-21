@@ -10,8 +10,7 @@ $\PrimOp^\rho_{\rho_1,\ldots,\rho_n}$ of primitive operations $\phi$ of arity $n
 \label{sec:language:syntax}
 
 The syntax is defined in \figref{syntax}. Types includes base types $\rho$ drawn from $\PrimTy$, along with
-standard type formers for sums, products\Deleted{,} \Added{and} functions\Replaced{, and inductive types $\mu\alpha.\tau$ in the
-style of \citet{nunes2023}}{ and lists}. Terms include variables, the usual introduction and
+standard type formers for sums, products\Deleted{,} \Added{and} functions\Replaced{, and inductive types $\mu\alpha.\tau$}{ and lists}. Terms include variables, the usual introduction and
 elimination forms, and primitive operations $\phi$.
 
 The language is intentionally minimal: it excludes general recursion\Deleted{,} and \Deleted{general inductive or}%
@@ -22,8 +21,8 @@ sums\Deleted{,} \Added{and} functions\Deleted{, and lists}.
 \begin{AddedBlock}
 The rules in \figref{well-formed-types} define when a type is well-formed in a context
 $\Delta = \alpha_1, \ldots, \alpha_n$ of type variables. The type $\mu\alpha.\tau$ binds the type variable
-$\alpha$ in $\tau$. The rule for function types
-requires both components to be closed, so a type variable cannot occur under $\tyFun$. This restriction
+$\alpha$ in $\tau$. The rule for function types, taken
+from \citet{nunes2023}, requires both components to be closed, so a type variable cannot occur under $\tyFun$. This restriction
 suffices for strict positivity of $\mu\alpha.\tau$. It is stronger than strict positivity, which forbids type
 variables only in the domain of a function type, but it needs no tracking of polarity. The types in a typing
 context are closed. An element of $\mu\alpha.\tau$ is constructed by $\tmRoll{t}$ and consumed by
