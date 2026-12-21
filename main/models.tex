@@ -247,27 +247,53 @@ where $X^0 = 1$ (the terminal object) and $X^{n+1} = X \times X^n$.
 \end{DeletedBlock}
 
 \begin{AddedBlock}
-The coproducts and finite products of $\Fam(\cat{C})$ suffice to interpret inductive types. We use the
-$\mu\nu$-polynomials of \citet[Definition~6]{nunes2023}, restricted to initial algebras. Given a functor
-$H : \cat{D}' \times \cat{D} \to \cat{D}$ such that $H(X, -)$ has an initial algebra for every object $X$ of
-$\cat{D}'$, these initial algebras form a functor $\mu H : \cat{D}' \to \cat{D}$, the \emph{parameterised
-initial algebra} of $H$.
+The coproducts and finite products of $\Fam(\cat{C})$ suffice to interpret inductive types, in the following
+sense.
+
+\begin{definition}[Polynomials]
+  \label{def:polynomials}
+  Let $\cat{D}$ be a distributive category. The \emph{polynomials} over $\cat{D}$ in a set $\Delta$ of
+  variables are given by the grammar
+  \[
+    P, Q ::= A \mid \alpha \mid P + Q \mid P \times Q \mid \mu\alpha.P
+  \]
+  where $A$ is an object of $\cat{D}$, $\alpha, \beta \in \Delta$, and $\mu\alpha.P$ binds $\alpha$ in $P$.
+\end{definition}
 
 \begin{definition}[$\mu$-polynomials]
   \label{def:mu-polynomials}
-  Let $\cat{D}$ be a category with finite products and coproducts. The category $\muPoly_{\cat{D}}$ is the
-  smallest subcategory of $\Cat$ such that:
-  \begin{itemize}
-  \item the terminal category $1$ and $\cat{D}$ are objects, and the objects are closed under binary
-    products;
-  \item the functors $\cat{D}' \to 1$ and $1 \to \cat{D}'$, the projections, and the binary product and
-    coproduct functors $\cat{D} \times \cat{D} \to \cat{D}$ are morphisms, and the morphisms are closed under
-    pairing;
-  \item if $H : \cat{D}' \times \cat{D} \to \cat{D}$ is a morphism and $\mu H$ exists, then $\mu H$ is a
-    morphism.
+  An \emph{environment} for $\Delta$ assigns an object of $\cat{D}$ to each variable in $\Delta$. A distributive
+  category $\cat{D}$ \emph{has $\mu$-polynomials} if it has the following for every polynomial $P$ in variables
+  $\Delta, \alpha$ and every environment $\delta$ for $\Delta$:
+  \begin{itemize}[leftmargin=*]
+  \item an object $\mu_{\alpha.P}(\delta)$;
+  \item a morphism $\inMap : P(\delta[\alpha \mapsto \mu_{\alpha.P}(\delta)]) \to \mu_{\alpha.P}(\delta)$;
+  \item for every $a : \Gamma \times P(\delta[\alpha \mapsto Y]) \to Y$, a unique \emph{catamorphism}
+    $\cata{a} : \Gamma \times \mu_{\alpha.P}(\delta) \to Y$ satisfying
+    \[
+      \cata{a} \comp (\id \times \inMap) = a \comp \prodM{\pi_1}{P_\Gamma(h)}
+    \]
+    where $h$ is the family with component $\cata{a}$ at $\alpha$ and component $\pi_2$ at each variable
+    $\beta$ in $\Delta$.
   \end{itemize}
-  The category $\cat{D}$ \emph{has $\mu$-polynomials} if every endofunctor $\cat{D} \to \cat{D}$ in
-  $\muPoly_{\cat{D}}$ has an initial algebra.
+  Here the object $P(\delta)$ denoted by a polynomial, and its action
+  $P_\Gamma(h) : \Gamma \times P(\delta) \to P(\delta')$ on a family $h$ of morphisms
+  $h_\beta : \Gamma \times \delta(\beta) \to \delta'(\beta)$ in a context $\Gamma$, are defined by
+  recursion on $P$:
+  \begin{align*}
+    A(\delta) &= A & A_\Gamma(h) &= \pi_2
+    \\
+    \beta(\delta) &= \delta(\beta) & \beta_\Gamma(h) &= h_\beta
+    \\
+    (P + Q)(\delta) &= P(\delta) + Q(\delta)
+    & (P + Q)_\Gamma(h) &= \coprodM{\inj_1 \comp P_\Gamma(h)}{\inj_2 \comp Q_\Gamma(h)}
+    \\
+    (P \times Q)(\delta) &= P(\delta) \times Q(\delta)
+    & (P \times Q)_\Gamma(h) &= \prodM{P_\Gamma(h) \comp (\id \times \pi_1)}{Q_\Gamma(h) \comp (\id \times \pi_2)}
+    \\
+    (\mu\alpha.P)(\delta) &= \mu_{\alpha.P}(\delta)
+    & (\mu\alpha.P)_\Gamma(h) &= \cata{\inMap \comp P_\Gamma(h[\alpha \mapsto \pi_2])}
+  \end{align*}
 \end{definition}
 
 \begin{proposition}
@@ -275,9 +301,12 @@ initial algebra} of $H$.
   If $\cat{C}$ has finite products, then $\Fam(\cat{C})$ has $\mu$-polynomials.
 \end{proposition}
 
-\citet[Proposition~81]{nunes2023} prove the case $\cat{C} = \Set$. The index set of such an initial algebra
-is the initial algebra in $\Set$ of the corresponding functor on index sets, a set of well-founded trees. Each fibre
-of the initial algebra is a finite product of fibres of the constant objects of the functor.
+The index set of $\mu_{\alpha.P}(\delta)$ is the corresponding object in $\Set$ for the polynomial on index
+sets, a set of well-founded trees. Each of its fibres is a finite product of fibres of the constant objects
+of $P$ and of the objects in $\delta$. Objects with catamorphisms in a context are the strong datatypes of
+\citet{cockett-spencer92}. Taking $\Gamma$ to be the terminal object gives initial algebras in the usual
+sense, which is what \citet[Definition~6]{nunes2023} require of their $\mu\nu$-polynomials. Their categories
+are Cartesian closed, and in such a category the two notions agree.
 \end{AddedBlock}
 
 Our category of interest, $\Fam(\SDSemiMod(S))$ has coproducts
