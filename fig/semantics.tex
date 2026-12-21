@@ -8,6 +8,8 @@
       \sem{\sigma \tySum \tau} &= \textstyle {\sem{\sigma}} + {\sem{\tau}}
       \\
       \sem{\tyUnit} &= 1
+      \\
+      \added{\sem{\alpha}_\delta} &\mathrel{\added{=}} \added{\delta(\alpha)}
     \end{align*}
   \end{minipage}
     \begin{minipage}{0.4\linewidth}
@@ -17,7 +19,9 @@
       \\
       \sem{\sigma \tyFun \tau} &= \internalHom{\sem{\sigma}}{\sem{\tau}}
       \\
-      \sem{\tyList\;\tau} &= \List(\sem{\tau})
+      \added{\sem{\mu\alpha.\tau}_\delta}
+      &\mathrel{\added{=}} \added{\mu X.\,\sem{\tau}_{\delta[\alpha \mapsto X]}}
+      \deletedRow{\deleted{\sem{\tyList\;\tau}} &\mathrel{\deleted{=}} \deleted{\List(\sem{\tau})}}
       % \\
       % \sem{\tyLift\;\tau} &= \Lift(\sem{\tau})
     \end{align*}
@@ -67,11 +71,15 @@
   \\
   \sem{\tmApp{s}{t}} &= \eval \comp \prodM{\sem{s}}{\sem{t}}
   \\
-  \sem{\tmNil} &= \nil \comp {!_{\sem{\Gamma}}}
+  \added{\sem{\tmRoll{t}}} &\mathrel{\added{=}} \added{\inMap \comp \sem{t}}
   \\
-  \sem{\tmCons{s}{t}} &= \cons \comp \prodM{\sem{s}}{\sem{t}}
-  \\
-  \sem{\tmFoldList{t_1}{t_2}{s}} &= \fold(\sem{t_1},\sem{t_2}) \comp \prodM{\id}{\sem{s}}
+  \added{\sem{\tmFoldWith{t}{x}{s}}}
+  &\mathrel{\added{=}} \added{\cata{\sem{s}} \comp \prodM{\id}{\sem{t}}}
+  \deletedRow{\deleted{\sem{\tmNil}} &\mathrel{\deleted{=}} \deleted{\nil \comp {!_{\sem{\Gamma}}}}}
+  \deletedRow{\deleted{\sem{\tmCons{s}{t}}}
+  &\mathrel{\deleted{=}} \deleted{\cons \comp \prodM{\sem{s}}{\sem{t}}}}
+  \deletedRow{\deleted{\sem{\tmFoldList{t_1}{t_2}{s}}}
+  &\mathrel{\deleted{=}} \deleted{\fold(\sem{t_1},\sem{t_2}) \comp \prodM{\id}{\sem{s}}}}
   % \\
   % \sem{\tmReturn{t}} &= \eta_{\sem{\sigma}} \comp \sem{t}
   % \tag*{($\Gamma \vdash t: \sigma$)}

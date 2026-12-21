@@ -243,6 +243,15 @@ $\Fam(\cat{C})$. For example, lists can be constructed as a coproduct
 \end{equation}
 where $X^0 = 1$ (the terminal object) and $X^{n+1} = X \times X^n$.
 
+\begin{AddedBlock}
+Lists are one case of a general construction. Following \citet{nunes2023}, consider the functors built from
+constants, variables, finite sums, finite products and the formation of initial algebras. In $\Fam(\cat{C})$
+every such functor has an initial algebra. Its index set is a set of finite trees, a $W$-type in the sense of
+\citet{martinLof1984}, and the fibre at a tree is the product of the fibres of the elements stored in the tree.
+The trees are built from index sets alone, so the shape of an element of an inductive type is independent of
+$\cat{C}$, as the length of a list is in \eqnref{lists}.
+\end{AddedBlock}
+
 Our category of interest, $\Fam(\SDSemiMod(S))$ has coproducts
   and finite products, because $\SDSemiMod(S)$ has
   (bi)products. Similarly for $\Fam(\SemiMod(S))$.

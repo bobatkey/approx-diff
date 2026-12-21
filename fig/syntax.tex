@@ -32,10 +32,16 @@
     &
     \text{function}
     \\
-    && \mid &
-    \tyList\;\tau
+    && \added{\mid} &
+    \added{\alpha}
     &
-    \text{list}
+    \added{\text{type variable}}
+    \\
+    && \added{\mid} &
+    \added{\mu\alpha.\tau}
+    &
+    \added{\text{inductive type}}
+    \deletedRow{&& \deleted{\mid} & \deleted{\tyList\;\tau} & \deleted{\text{list}}}
     % \\
     % && \mid &
     % \tyLift\;\tau
@@ -97,20 +103,17 @@
     &
     \text{application}
     \\
-    && \mid &
-    \tmNil \mid \tmCons{s}{t}
+    && \added{\mid} &
+    \added{\tmRoll{t}}
     &
-    \text{nil \& cons}
-    % \\
-    % && \mid &
-    % \tmCons{s}{t}
-    % &
-    % \text{cons}
+    \added{\text{roll}}
     \\
-    && \mid &
-    \tmFoldList{s_1}{s_2}{t}
+    && \added{\mid} &
+    \added{\tmFoldWith{t}{x}{s}}
     &
-    \text{fold}
+    \added{\text{fold}}
+    \deletedRow{&& \deleted{\mid} & \deleted{\tmNil \mid \tmCons{s}{t}} & \deleted{\text{nil \& cons}}}
+    \deletedRow{&& \deleted{\mid} & \deleted{\tmFoldList{s_1}{s_2}{t}} & \deleted{\text{fold}}}
     % \\
     % && \mid &
     % \tmReturn{t}

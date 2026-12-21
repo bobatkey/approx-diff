@@ -37,6 +37,11 @@
 % Added display material (tables, figures) that cannot live inside \Added: alignment
 % and rule material is fragile inside the changes package's argument.
 \newenvironment{AddedBlock}{\par\cbstart\color{blue}}{\cbend\par}
+% Added or deleted material in a figure, without a changebar; a deleted inference rule or
+% alignment row brings its separator
+\newcommand{\addedFig}[1]{{\color{blue}#1}}
+\newcommand{\deletedRule}[1]{\and{\color{deletedgray}#1}}
+\newcommand{\deletedRow}[1]{\\#1}
 % Final mode bypasses the changes package: its \IfIsEmpty test expands the
 % replacement text, and any macro with #1 in its body then causes a runaway \iffalse.
 \ifdefined\finalmode
@@ -48,6 +53,9 @@
   \renewcommand{\replaced}[3][]{#2}%
   \renewenvironment{DeletedBlock}{\setbox0\vbox\bgroup}{\egroup}%
   \renewenvironment{AddedBlock}{\par}{\par}%
+  \renewcommand{\addedFig}[1]{#1}%
+  \renewcommand{\deletedRule}[1]{}%
+  \renewcommand{\deletedRow}[1]{}%
 \fi
 
 \newenvironment{salign*}
@@ -81,7 +89,7 @@
 \newcommand*{\nil}{\mathsf{nil}}
 \newcommand*{\cons}{\mathsf{cons}}
 
-% \newcommand*{\kType}{\mathsf{type}}
+\newcommand*{\kType}{\mathsf{type}}
 
 \newcommand*{\tmApp}[2]{#1\;#2}
 \newcommand*{\tmBind}[2]{{#1}\gg={#2}}
@@ -89,6 +97,7 @@
 \newcommand*{\tmCons}[2]{\syn{cons}\;#1\;#2}
 \newcommand*{\tmFold}[2]{\syn{fold}\;#1\;#2}
 \newcommand*{\tmFoldList}[3]{\syn{fold}\;#1\;#2\;#3}
+\newcommand*{\tmFoldWith}[3]{\syn{fold}\;#1\;\syn{with}\;#2.#3}
 \newcommand*{\tmFst}[1]{\syn{fst}\;#1}
 \newcommand*{\tmFun}[2]{\lambda#1.#2}
 \newcommand*{\tmInl}[1]{\syn{inl}\;#1}
