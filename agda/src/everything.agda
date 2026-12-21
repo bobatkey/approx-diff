@@ -23,7 +23,7 @@ import conservativity
 -- covers terms between first-order types of the language with general recursive types. Theorem 6.2
 -- needs the definability theorem at the identity paired with the first projection to Set. That
 -- instance isn't mechanised.
-import gf-preserves-mu-instance
+import language-conservativity
 
 -- Polynomials over a category and their parameterised initial algebras; the
 -- action of a functor on polynomials, and the action of componentwise

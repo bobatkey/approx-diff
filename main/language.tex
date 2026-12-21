@@ -69,9 +69,11 @@ Substitution commutes with interpretation up to isomorphism, $\sem{\subst{\tau}{
 
 We have another interpretation $\sem{-}_{\mathit{fo}}$ of the
 first-order types (those constructed from primitive types, sums, unit\Replaced{, products and inductive
-types}{and products}) in any bicartesian category\Added{ with $\mu$-polynomials}. \Added{Following
-\citet[Definition~14]{nunes2023}, a functor \emph{preserves $\mu$-polynomials} if it preserves finite products,
-finite coproducts and the initial algebras of $\mu$-polynomials.} Such interpretations are
+types}{and products}) in any bicartesian category\Added{ with $\mu$-polynomials}. \Added{A functor
+\emph{preserves $\mu$-polynomials} if it preserves finite products and finite coproducts, and sends the carrier
+of the initial algebra of each $\mu$-polynomial to an object isomorphic to the carrier of the corresponding
+initial algebra in its codomain. This is weaker than the notion of \citet[Definition~14]{nunes2023}, which
+also requires the algebra maps to be preserved.} Such interpretations are
 preserved by finite coproduct and coproduct preserving functors\Added{ that preserve $\mu$-polynomials}:
 
 \begin{lemma}\label{lem:first-order-agreement-types}
